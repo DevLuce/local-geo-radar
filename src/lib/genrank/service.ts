@@ -213,6 +213,16 @@ export async function getOverviewPayload(params?: {
     }
   }
 
+  const regionOrder = new Map<string, number>(
+    selectedRegionSlugs.map((slug, idx) => [slug, idx]),
+  );
+  items.sort(
+    (a, b) =>
+      (regionOrder.get(a.regionSlug) ?? 999) -
+        (regionOrder.get(b.regionSlug) ?? 999) ||
+      a.regionName.localeCompare(b.regionName, "ko"),
+  );
+
   const topDivergence = [...items]
     .sort(
       (a, b) =>

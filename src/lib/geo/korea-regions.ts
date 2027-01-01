@@ -170,9 +170,9 @@ const RAW_KOREA_REGIONS: readonly RegionCoordEntry[] = [
   // === Chungcheong (6: Daejeon sido + Sejong sido + 4 sigungu) ===
   { slug: "cheonan", id: "7bd21478-88a7-4276-85a2-6606cf124d84", nameKo: "천안시", shortNameKo: "천안", level: "sigungu", macroRegion: "chungcheong", x: 38.8, y: 42.4 },
   { slug: "asan", id: "b8c144ab-91b3-4ebd-b0fd-94e7cc57dd0e", nameKo: "아산시", shortNameKo: "아산", level: "sigungu", macroRegion: "chungcheong", x: 34.4, y: 42.8 },
-  { slug: "cheongju", id: "efc42098-44f5-4cbb-9f36-9de9630a05c0", nameKo: "청주시", shortNameKo: "청주", level: "sigungu", macroRegion: "chungcheong", x: 46.2, y: 45.2 },
+  { slug: "cheongju", id: "efc42098-44f5-4cbb-9f36-9de9630a05c0", nameKo: "청주시", shortNameKo: "청주", level: "sigungu", macroRegion: "chungcheong", x: 53.0, y: 40.5 },
   { slug: "sejong", id: "7177faad-83bb-4a4d-9314-a66dbcc2ccd2", nameKo: "세종특별자치시", shortNameKo: "세종", level: "sido", macroRegion: "chungcheong", x: 41.2, y: 47.4 },
-  { slug: "daejeon", id: "bdb9edaa-46d8-4577-9343-13507f5206fd", nameKo: "대전광역시", shortNameKo: "대전", level: "sido", macroRegion: "chungcheong", x: 43.4, y: 51.6 },
+  { slug: "daejeon", id: "bdb9edaa-46d8-4577-9343-13507f5206fd", nameKo: "대전광역시", shortNameKo: "대전", level: "sido", macroRegion: "chungcheong", x: 39.2, y: 53.0 },
   { slug: "daejeon-dunsan", id: "2edf1850-e48d-4adb-8fc4-d3006e77125e", nameKo: "대전 서구(둔산)", shortNameKo: "둔산", level: "sigungu", macroRegion: "chungcheong", x: 41.4, y: 52.2 },
 
   // === Yeongnam (12: Busan/Daegu/Ulsan sido + 9 sigungu) ===

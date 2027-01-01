@@ -68,7 +68,7 @@ export function KoreaLocalMap({
       <div className="relative rounded-xl border border-slate-200 bg-slate-50/70 p-3">
         <div className="mb-2 flex items-center justify-between text-xs text-slate-500">
           <span className="font-semibold text-slate-700">전국 주요 상권 분포</span>
-          <span>핀 클릭 시 우측 요약 갱신</span>
+          <span>핀 클릭 시 요약 카드 갱신</span>
         </div>
 
         <svg
@@ -234,7 +234,7 @@ export function KoreaLocalMap({
       </div>
 
       {/* Seoul / Gyeonggi / Incheon Zoomed Inset Panel */}
-      <div className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-3">
+      <div className="flex flex-col gap-3 self-start rounded-xl border border-slate-200 bg-white p-3">
         <div>
           <div className="mb-2 flex items-center justify-between text-xs">
             <span className="font-semibold text-blue-900">
@@ -361,7 +361,7 @@ export function KoreaLocalMap({
         </div>
 
         {/* Color Legend */}
-        <div className="mt-3 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-[11px] text-slate-600">
+        <div className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-[11px] text-slate-600">
           {metricMode === "divergence" ? (
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="font-semibold text-slate-700">AI 맹점 지수</span>

@@ -168,12 +168,12 @@ export function ReportClient({
 
           <div className="shrink-0 text-right">
             {agency.trim() ? (
-              <div className="rounded-md border border-slate-300 bg-slate-50 px-2.5 py-1 text-xs">
-                <span className="text-slate-500">Prepared by </span>
+              <div className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-slate-50 px-3 py-1 text-xs">
+                <span className="text-slate-500">Prepared by</span>
                 <span className="font-bold text-slate-900">{agency.trim()}</span>
               </div>
             ) : (
-              <span className="inline-block rounded-md bg-slate-900 px-2.5 py-1 text-[11px] font-bold text-white">
+              <span className="inline-block rounded-md bg-slate-900 px-3 py-1 text-[11px] font-bold text-white">
                 Local GEO Radar
               </span>
             )}
@@ -416,11 +416,16 @@ export function ReportClient({
               Source: GenRank.com (API v2) · AI 맹점 지수·공략 기회 지수·GEO 처방전은
               동네AI처방(DevLuce) 독자 산출 지표입니다.
             </p>
-            {shareUrl ? (
+            {shareUrl &&
+            !/^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?/i.test(shareUrl) ? (
               <p className="max-w-[260px] truncate text-slate-400">
                 {shareUrl}
               </p>
-            ) : null}
+            ) : (
+              <p className="text-slate-400 tabular-nums">
+                /report/{diagnosisKey}
+              </p>
+            )}
           </div>
         </footer>
       </article>

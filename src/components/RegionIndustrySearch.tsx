@@ -156,13 +156,13 @@ export function RegionIndustrySearch({
               setOpen(false);
             }
           }}
-          placeholder="지역·업종 검색 (예: 강남 치과, 분당 피부과, 부산 헬스장)"
+          placeholder="지역·업종 검색 (예: 강남 치과, 분당 피부과)"
           autoComplete="off"
           role="combobox"
           aria-expanded={open && query.trim().length > 0}
           aria-controls="region-industry-search-listbox"
           aria-autocomplete="list"
-          className="w-full rounded-lg border border-slate-300 bg-slate-50 px-3.5 py-2 pr-9 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-slate-900/10"
+          className="w-full rounded-lg border border-slate-300 bg-slate-50 px-3.5 py-2 pr-12 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-slate-900/10"
         />
         <span
           className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400"

@@ -323,7 +323,7 @@ export function DiagnoseClient({ data }: DiagnoseClientProps) {
         </section>
 
         {/* Section 1: Global (4) vs Naver (2) AI Recommendation Matrix */}
-        <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
+        <section className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h2 className="text-lg font-bold text-slate-900">
@@ -478,13 +478,13 @@ export function DiagnoseClient({ data }: DiagnoseClientProps) {
                                 </span>
                                 {typeof cell.mentions === "number" &&
                                 typeof cell.trials === "number" ? (
-                                  <span className="mt-0.5 text-[10px] text-slate-400">
+                                  <span className="mt-0.5 text-[10px] font-medium text-slate-500">
                                     {cell.mentions}/{cell.trials}회
                                   </span>
                                 ) : null}
                               </div>
                             ) : (
-                              <span className="text-xs text-slate-300">—</span>
+                              <span className="text-xs text-slate-400">—</span>
                             )}
                           </td>
                         );
@@ -498,99 +498,56 @@ export function DiagnoseClient({ data }: DiagnoseClientProps) {
         </section>
 
         {/* Section 2: Citation Reverse-Engineering & Deterministic GEO Prescriptions */}
-        <section className="grid gap-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.35fr)]">
-          {/* Left: Citation Channel Chart + Actual Cited URLs */}
-          <div className="space-y-6">
-            <div className="rounded-2xl border border-slate-200 bg-white p-5">
-              <h2 className="text-base font-bold text-slate-900">
-                2. AI 인용 출처 채널 분포
-              </h2>
-              <p className="mt-1 text-xs text-slate-500">
-                6개 AI 모델 응답에서 실제 인용된 도메인을 채널별로 분류한 비중입니다.
-              </p>
+        <section className="grid items-start gap-6 lg:grid-cols-[minmax(0,0.88fr)_minmax(0,1.37fr)]">
+          {/* Left: Citation Channel Chart */}
+          <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5">
+            <h2 className="text-base font-bold text-slate-900">
+              2. AI 인용 출처 채널 분포
+            </h2>
+            <p className="mt-1 text-xs text-slate-500">
+              6개 AI 모델 응답별 고유 도메인 기준 집계(총{" "}
+              {diagnosis.citations.totalCount}건)입니다.
+            </p>
 
-              <div className="mt-4 space-y-3">
-                {diagnosis.citations.topChannels.length > 0 ? (
-                  diagnosis.citations.topChannels.map((ch) => (
-                    <div key={ch.channel} className="space-y-1">
-                      <div className="flex items-center justify-between text-xs">
-                        <span className="font-semibold text-slate-800">
-                          {ch.labelKo}
-                        </span>
-                        <span className="font-bold text-slate-900 tabular-nums">
-                          {ch.sharePct.toFixed(1)}% ({ch.count}건)
-                        </span>
-                      </div>
-                      <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
-                        <div
-                          className="h-full rounded-full bg-blue-700"
-                          style={{ width: `${Math.max(4, ch.sharePct)}%` }}
-                        />
-                      </div>
-                      {ch.topDomains.length > 0 ? (
-                        <p className="truncate text-[11px] text-slate-500">
-                          주요 도메인:{" "}
-                          {ch.topDomains
-                            .slice(0, 3)
-                            .map((d) => `${d.domain}(${d.count})`)
-                            .join(", ")}
-                        </p>
-                      ) : null}
+            <div className="mt-4 space-y-3">
+              {diagnosis.citations.topChannels.length > 0 ? (
+                diagnosis.citations.topChannels.map((ch) => (
+                  <div key={ch.channel} className="space-y-1">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="font-semibold text-slate-800">
+                        {ch.labelKo}
+                      </span>
+                      <span className="font-bold text-slate-900 tabular-nums">
+                        {ch.sharePct.toFixed(1)}% ({ch.count}건)
+                      </span>
                     </div>
-                  ))
-                ) : (
-                  <p className="text-xs text-slate-500">
-                    수집된 인용 도메인이 없습니다.
-                  </p>
-                )}
-              </div>
-            </div>
-
-            {/* Real Cited URLs */}
-            <div className="rounded-2xl border border-slate-200 bg-white p-5">
-              <h3 className="text-sm font-bold text-slate-900">
-                실제 AI 인용 출처 목록 ({diagnosis.topCitedUrls?.length ?? 0}건)
-              </h3>
-              {diagnosis.topCitedUrls && diagnosis.topCitedUrls.length > 0 ? (
-                <ul className="mt-3 divide-y divide-slate-100">
-                  {diagnosis.topCitedUrls.map((cited) => (
-                    <li key={cited.url} className="py-2.5">
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="min-w-0">
-                          <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
-                            <span className="rounded bg-slate-100 px-1.5 py-0.5 font-semibold text-slate-700">
-                              {CITATION_CHANNEL_LABELS[cited.channel]}
-                            </span>
-                            <span className="truncate text-slate-500">
-                              {cited.domain}
-                            </span>
-                          </div>
-                          <a
-                            href={cited.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="mt-1 block truncate text-xs font-medium text-blue-700 hover:underline"
-                          >
-                            {cited.title}
-                          </a>
-                        </div>
-                        <span className="shrink-0 rounded bg-slate-50 px-1.5 py-0.5 text-[11px] font-semibold text-slate-600 tabular-nums">
-                          {cited.count}개 모델
-                        </span>
-                      </div>
-                    </li>
-                  ))}
-                </ul>
+                    <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
+                      <div
+                        className="h-full rounded-full bg-blue-700"
+                        style={{ width: `${Math.max(4, ch.sharePct)}%` }}
+                      />
+                    </div>
+                    {ch.topDomains.length > 0 ? (
+                      <p className="truncate text-[11px] text-slate-500">
+                        주요 도메인:{" "}
+                        {ch.topDomains
+                          .slice(0, 3)
+                          .map((d) => `${d.domain}(${d.count})`)
+                          .join(", ")}
+                      </p>
+                    ) : null}
+                  </div>
+                ))
               ) : (
-                <p className="mt-2 text-xs text-slate-500">
-                  인용 URL 데이터가 제공되지 않았습니다.
+                <p className="text-xs text-slate-500">
+                  수집된 인용 도메인이 없습니다.
                 </p>
               )}
             </div>
           </div>
 
           {/* Right: Deterministic GEO Prescriptions */}
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
+          <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <div>
                 <h2 className="text-lg font-bold text-slate-900">
@@ -668,9 +625,60 @@ export function DiagnoseClient({ data }: DiagnoseClientProps) {
           </div>
         </section>
 
+        {/* Full-Width Real Cited URLs Card (balanced grid, zero vertical whitespace) */}
+        <section className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
+          <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
+            <h2 className="text-base font-bold text-slate-900">
+              실제 AI 인용 페이지 목록 (상위 {diagnosis.topCitedUrls?.length ?? 0}건)
+            </h2>
+            <p className="text-xs text-slate-500">
+              위 채널 비중은 모델별 고유 도메인 기준이며, 아래는 실제 인용된 개별 URL
+              페이지입니다.
+            </p>
+          </div>
+          {diagnosis.topCitedUrls && diagnosis.topCitedUrls.length > 0 ? (
+            <ul className="mt-4 grid gap-3 md:grid-cols-2">
+              {diagnosis.topCitedUrls.map((cited) => (
+                <li
+                  key={cited.url}
+                  className="min-w-0 rounded-xl border border-slate-200 bg-slate-50/50 p-3"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+                        <span className="rounded bg-white px-1.5 py-0.5 font-semibold text-slate-700 ring-1 ring-slate-200">
+                          {CITATION_CHANNEL_LABELS[cited.channel]}
+                        </span>
+                        <span className="truncate text-slate-500">
+                          {cited.domain}
+                        </span>
+                      </div>
+                      <a
+                        href={cited.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="mt-1.5 block truncate text-xs font-medium text-blue-700 hover:underline"
+                      >
+                        {cited.title}
+                      </a>
+                    </div>
+                    <span className="shrink-0 rounded bg-white px-1.5 py-0.5 text-[11px] font-semibold text-slate-600 ring-1 ring-slate-200 tabular-nums">
+                      {cited.count}개 모델
+                    </span>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="mt-2 text-xs text-slate-500">
+              인용 URL 데이터가 제공되지 않았습니다.
+            </p>
+          )}
+        </section>
+
         {/* Bottom: Other Industries in Region + Formula Transparency */}
         <section className="grid gap-6 md:grid-cols-2">
-          <div className="rounded-2xl border border-slate-200 bg-white p-5">
+          <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5">
             <h3 className="text-sm font-bold text-slate-900">
               {diagnosis.regionName ?? "이 지역"} 다른 실존 업종 진단
             </h3>

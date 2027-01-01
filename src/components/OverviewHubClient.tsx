@@ -209,7 +209,7 @@ export function OverviewHubClient({
 
           {/* Industry Filter Tabs */}
           <div className="mt-5 border-t border-slate-100 pt-4">
-            <div className="mb-2 flex items-center justify-between text-xs text-slate-500">
+            <div className="mb-2.5 flex flex-col gap-1 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between">
               <span className="font-semibold text-slate-700">
                 대표 업종 선택 (API 실존 업종)
               </span>
@@ -275,7 +275,7 @@ export function OverviewHubClient({
         {/* Main 2-Column Interactive Map + 3-Second Summary Card */}
         <section className="grid gap-6 xl:grid-cols-[minmax(0,1.45fr)_minmax(0,0.95fr)]">
           {/* Left: Map / List Panel */}
-          <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
+          <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 className="text-base font-bold text-slate-900">
@@ -422,7 +422,7 @@ export function OverviewHubClient({
           </div>
 
           {/* Right: 3-Second Selected Region Summary Card */}
-          <aside className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
+          <aside className="flex min-w-0 flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
             {selectedItem ? (
               <div className="space-y-5">
                 <div className="flex items-start justify-between gap-3 border-b border-slate-100 pb-4">
@@ -441,11 +441,13 @@ export function OverviewHubClient({
 
                 {/* 2 Primary Scores */}
                 <div className="grid grid-cols-2 gap-3">
-                  <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5">
-                    <div className="flex items-center justify-between text-xs text-slate-600">
-                      <span className="font-semibold">AI 맹점 지수</span>
+                  <div className="min-w-0 rounded-xl border border-slate-200 bg-slate-50/70 p-3">
+                    <div className="flex flex-wrap items-center justify-between gap-1 text-xs text-slate-600">
+                      <span className="whitespace-nowrap font-semibold">
+                        AI 맹점 지수
+                      </span>
                       <span
-                        className={`rounded border px-1.5 py-0.5 text-[11px] font-bold ${
+                        className={`whitespace-nowrap rounded border px-1.5 py-0.5 text-[11px] font-bold ${
                           getDivergenceStyle(selectedItem.divergenceLevel)
                             .badgeClass
                         }`}
@@ -461,11 +463,13 @@ export function OverviewHubClient({
                     </p>
                   </div>
 
-                  <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5">
-                    <div className="flex items-center justify-between text-xs text-slate-600">
-                      <span className="font-semibold">공략 기회 지수</span>
+                  <div className="min-w-0 rounded-xl border border-slate-200 bg-slate-50/70 p-3">
+                    <div className="flex flex-wrap items-center justify-between gap-1 text-xs text-slate-600">
+                      <span className="whitespace-nowrap font-semibold">
+                        공략 기회 지수
+                      </span>
                       <span
-                        className={`rounded border px-1.5 py-0.5 text-[11px] font-bold ${
+                        className={`whitespace-nowrap rounded border px-1.5 py-0.5 text-[11px] font-bold ${
                           getOpportunityStyle(selectedItem.opportunityGrade)
                             .badgeClass
                         }`}
@@ -484,27 +488,27 @@ export function OverviewHubClient({
 
                 {/* Global #1 vs Naver #1 Contrast */}
                 <div className="grid grid-cols-2 gap-3">
-                  <div className="rounded-xl border border-blue-200 bg-blue-50/60 p-3">
+                  <div className="flex min-w-0 flex-col justify-between rounded-xl border border-blue-200 bg-blue-50/60 p-3">
                     <p className="text-[11px] font-semibold text-blue-800">
                       해외 AI 그룹 1위
                     </p>
-                    <p className="mt-1 truncate text-sm font-bold text-slate-900">
+                    <p className="mt-1 truncate text-sm font-bold text-slate-900" title={selectedItem.globalLeader ?? undefined}>
                       {selectedItem.globalLeader ?? "데이터 없음"}
                     </p>
-                    <p className="mt-0.5 text-[11px] text-blue-700/80">
-                      GPT · Claude · Gemini · Google
+                    <p className="mt-0.5 truncate text-[11px] text-blue-700/80">
+                      해외 4개 AI 모델
                     </p>
                   </div>
 
-                  <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 p-3">
+                  <div className="flex min-w-0 flex-col justify-between rounded-xl border border-emerald-200 bg-emerald-50/60 p-3">
                     <p className="text-[11px] font-semibold text-emerald-800">
                       네이버 AI 그룹 1위
                     </p>
-                    <p className="mt-1 truncate text-sm font-bold text-slate-900">
+                    <p className="mt-1 truncate text-sm font-bold text-slate-900" title={selectedItem.domesticLeader ?? undefined}>
                       {selectedItem.domesticLeader ?? "데이터 없음"}
                     </p>
-                    <p className="mt-0.5 text-[11px] text-emerald-700/80">
-                      네이버 AI 브리핑 · AI탭
+                    <p className="mt-0.5 truncate text-[11px] text-emerald-700/80">
+                      네이버 브리핑 · AI탭
                     </p>
                   </div>
                 </div>
@@ -593,7 +597,7 @@ export function OverviewHubClient({
 
           <div className="grid gap-6 md:grid-cols-2">
             {/* TOP 5 Divergence */}
-            <div className="rounded-2xl border border-slate-200 bg-white p-5">
+            <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5">
               <div className="mb-3 flex items-center justify-between">
                 <h3 className="text-sm font-bold text-slate-900">
                   해외·네이버 AI 맹점 TOP 5
@@ -639,7 +643,7 @@ export function OverviewHubClient({
             </div>
 
             {/* TOP 5 Opportunity */}
-            <div className="rounded-2xl border border-slate-200 bg-white p-5">
+            <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5">
               <div className="mb-3 flex items-center justify-between">
                 <h3 className="text-sm font-bold text-slate-900">
                   지금 공략할 빈틈 상권 TOP 5
