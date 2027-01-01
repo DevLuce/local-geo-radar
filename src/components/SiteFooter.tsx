@@ -12,8 +12,8 @@ export function SiteFooter() {
             </span>
           </p>
           <p className="max-w-3xl leading-relaxed">
-            AI 추천 차이(맹점 지수), 공략 기회 점수, 맞춤 실행 처방은 GenRank
-            API v2 데이터를 바탕으로 동네AI처방(DevLuce)이 자체 계산한 지표이며,
+            AI 추천 차이(맹점 지수), 공략 기회 점수, 맞춤 실행 전략은 GenRank
+            API v2 데이터를 바탕으로 AI상권레이더(DevLuce)가 자체 계산한 지표이며,
             GenRank.com의 공식 해석이나 보증을 의미하지 않습니다.
           </p>
         </div>

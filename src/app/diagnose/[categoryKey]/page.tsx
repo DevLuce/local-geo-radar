@@ -18,9 +18,9 @@ interface PageProps {
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { categoryKey } = await params;
   return {
-    title: `${decodeURIComponent(categoryKey)} AI 상권 진단 | 동네AI처방`,
+    title: `${decodeURIComponent(categoryKey)} AI 상권 진단 | AI상권레이더`,
     description:
-      "해외 AI와 네이버 AI 추천 비교표, 참고 출처 분석, 바로 실행할 AI 노출 처방 안내",
+      "해외 AI와 네이버 AI 추천 비교표, 참고 출처 분석, 바로 실행할 AI 노출 전략 안내",
   };
 }
 

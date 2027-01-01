@@ -1,8 +1,8 @@
-# 동네AI처방 (Local GEO Radar)
+# AI상권레이더 (Local AI Radar)
 
-**GenRank.com API v2** 실측 데이터를 바탕으로 전국 75개 지역 로컬 상권의 **해외 AI vs 네이버 AI 추천 차이(AI 맹점 지수)**, **공략 기회 점수**, **맞춤 AI 노출 처방(규칙 기반 GEO)**, **1페이지 A4 진단 리포트**를 제공하는 웹 서비스입니다.
+**GenRank.com API v2** 실측 데이터를 바탕으로 전국 75개 지역 로컬 상권의 **해외 AI vs 네이버 AI 추천 차이(AI 맹점 지수)**, **공략 기회 점수**, **맞춤 AI 노출 실행 전략(규칙 기반 GEO)**, **1페이지 A4 진단 리포트**를 제공하는 웹 서비스입니다.
 
-> **Source: GenRank.com** — AI 추천 차이(맹점 지수), 공략 기회 점수, 맞춤 실행 처방은 GenRank API v2 실측 데이터를 바탕으로 동네AI처방(DevLuce)이 자체 계산한 파생 지표입니다.
+> **Source: GenRank.com** — AI 추천 차이(맹점 지수), 공략 기회 점수, 맞춤 실행 전략은 GenRank API v2 실측 데이터를 바탕으로 AI상권레이더(DevLuce)가 자체 계산한 파생 지표입니다.
 
 ---
 
@@ -15,11 +15,11 @@
    - 전국 75개 지역 × 91개 실존 업종 통합 검색(클라이언트 즉시 필터링, 추가 API 호출 0회)
    - 주요 상권 기준 추천 차이 TOP 5 · 빈틈 상권 TOP 5 (항상 `sampleSize` / `totalAvailableRegions` 비교 범위 명시)
 
-2. **`/diagnose/[categoryKey]` — 상권 상세 진단 & 바로 실행할 AI 노출 처방**
+2. **`/diagnose/[categoryKey]` — 상권 상세 진단 & 바로 실행할 AI 노출 전략**
    - 진단 키 형식: `{leafKey}--{regionSlug}` (예: `services-health-dental--seoul-gangnam`)
    - 3대 핵심 지표 카드(AI 추천 차이, 공략 기회 점수 3개 세부 지표 분해, AI가 가장 많이 참고한 곳 TOP 3)
    - 해외 AI 4곳(`GPT-6 Luna`, `Claude Haiku 5.5`, `Google AI Overviews`, `Gemini 3.5 Flash-Lite`) vs 네이버 AI 2곳(`네이버 AI 브리핑`, `네이버 AI탭`) 추천 비교표 + 우리 가게 이름으로 순위 찾기(상위권 미노출 시 안내 배너)
-   - AI 참고 출처 채널 분포, 실제 참고 웹페이지 목록, 외부 LLM 없이 실측 데이터·규칙 엔진(R1~R6)으로 생성한 실행 처방 3~5건
+   - AI 참고 출처 채널 분포, 실제 참고 웹페이지 목록, 외부 LLM 없이 실측 데이터·규칙 엔진(R1~R6)으로 생성한 우선 과제 3~5건
 
 3. **`/report/[categoryKey]` — 1페이지 A4 인쇄/PDF 진단 리포트**
    - 작성자·대행사명(`?agency=`)과 진단할 가게 이름(`?target=`)을 URL 쿼리로 동기화(DB 불필요)
@@ -29,7 +29,7 @@
 4. **`/methodology` — 점수 계산 방법과 데이터 투명성 안내**
    - 일반 사용자·동네 사장님을 위한 **30초 만에 이해하는 쉬운 설명**
    - 전문가·심사위원용 정확한 수식: AI 추천 차이(순위 역가중치 `w_r = 6 - r` 가중 Jaccard 비유사도 및 국내 그룹 부재 시 Pairwise 폴백), 공략 기회 점수(1~2위 격차 40% + 95% CI 미제공 폴백, AI별 1위 엇갈림 35%, 상위 쏠림이 적은 정도 25%, S/A/B/C 등급)
-   - 도메인 채널 분류기(8개 채널) 및 R1~R6 처방 규칙, 표본 범위, 24시간 런타임 캐싱 및 서버리스 최선형(Best-Effort) 호출 보호 한계 공개
+   - 도메인 채널 분류기(8개 채널) 및 R1~R6 실행 전략 규칙, 표본 범위, 24시간 런타임 캐싱 및 서버리스 최선형(Best-Effort) 호출 보호 한계 공개
 
 ---
 
@@ -37,12 +37,12 @@
 
 - **Framework:** Next.js 15 (App Router, TypeScript `strict: true`)
 - **Styling:** Tailwind CSS v4 (라이트 모드 고대비, `@media print` A4 최적화)
-- **Testing:** Vitest (순수 지표·분류기·처방 엔진·어댑터·캐시 가드·지역 좌표 37개 단위 테스트)
+- **Testing:** Vitest (순수 지표·분류기·실행 전략 엔진·어댑터·캐시 가드·지역 좌표 37개 단위 테스트)
 - **External Infra:** 없음 — 외부 DB·Redis·유료 지도 SDK·외부 LLM API 없이 **`GENRANK_API_KEY` 환경변수 1개**만으로 실행·배포 가능
 - **API Route Handlers:**
   - `GET /api/meta`: 최신 완료 회차, 75개 활성 지역·업종 목록, 쿼터 상태 (6시간 캐시)
   - `GET /api/overview?industry={leafKey}&limit={1..15}`: 선택 업종 대표 상권 벌크 1회 조회 및 요약 (24시간 캐시, 일 100회 이하 한도 감지 시 자동 8곳 축소)
-  - `GET /api/diagnose/[key]`: 단일 상권 통합 진단·처방전 (24시간 캐시, 1회 API 호출)
+  - `GET /api/diagnose/[key]`: 단일 상권 통합 진단 및 실행 전략 (24시간 캐시, 1회 API 호출)
 
 ---
 

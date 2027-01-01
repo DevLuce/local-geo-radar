@@ -17,9 +17,17 @@ const ibmPlexMono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "동네AI처방 | 우리 동네 AI 추천 지도",
+  title: "AI상권레이더 | Local AI Radar",
   description:
-    "전국 75개 지역에서 ChatGPT·Gemini 같은 해외 AI와 네이버 AI가 어디를 추천하는지 비교하고, 우리 가게 맞춤 AI 노출 처방을 확인하세요. Source: GenRank.com",
+    "전국 75개 지역에서 ChatGPT·Gemini 같은 해외 AI와 네이버 AI가 어디를 추천하는지 비교하고, 우리 가게 맞춤 AI 노출 전략을 확인하세요. Source: GenRank.com",
+  openGraph: {
+    title: "AI상권레이더 | Local AI Radar",
+    description:
+      "전국 75개 지역 해외 AI와 네이버 AI 추천 차이 지도, 공략 기회 점수, 바로 실행할 AI 노출 전략",
+    siteName: "AI상권레이더",
+    locale: "ko_KR",
+    type: "website",
+  },
 };
 
 export default function RootLayout({

@@ -9,9 +9,9 @@ import type { MetaApiResponse } from "@/lib/genrank/types";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "점수 계산 방법과 데이터 투명성 안내 | 동네AI처방",
+  title: "점수 계산 방법과 데이터 투명성 안내 | AI상권레이더",
   description:
-    "AI 추천 차이(맹점 지수), 공략 기회 점수, 맞춤 실행 처방이 어떻게 계산되는지 쉽게 설명하고 정확한 공식과 데이터 운용 기준을 공개합니다.",
+    "AI 추천 차이(맹점 지수), 공략 기회 점수, 맞춤 실행 전략이 어떻게 계산되는지 쉽게 설명하고 정확한 공식과 데이터 운용 기준을 공개합니다.",
 };
 
 const SECTION_NAV = [
@@ -19,7 +19,7 @@ const SECTION_NAV = [
   { id: "scope", label: "데이터 출처와 AI 6곳" },
   { id: "divergence", label: "AI 추천 차이 공식" },
   { id: "opportunity", label: "공략 기회 점수 공식" },
-  { id: "prescriptions", label: "참고 채널과 처방 규칙" },
+  { id: "action-rules", label: "참고 채널과 실행 규칙" },
   { id: "operations", label: "표본·캐시·호출 한도 안내" },
 ] as const;
 
@@ -59,13 +59,13 @@ export default async function MethodologyPage() {
             점수 계산 방법과 데이터 투명성 안내
           </h1>
           <p className="mt-2 max-w-[68ch] text-sm leading-relaxed text-[#4A505A]">
-            동네AI처방의 모든 점수와 실행 처방은{" "}
+            AI상권레이더(Local AI Radar)의 모든 점수와 실행 전략은{" "}
             <strong className="font-semibold text-[#14161A]">
               GenRank.com API v2
             </strong>{" "}
             실제 조사 데이터를 바탕으로 정해진 공식에 따라 계산합니다. 외부 AI가
             임의로 문장을 지어내지 않기 때문에 같은 데이터에서는 언제나 같은
-            점수와 처방이 나옵니다.
+            점수와 실행 가이드가 나옵니다.
           </p>
         </header>
 
@@ -139,13 +139,13 @@ export default async function MethodologyPage() {
 
                 <div className="p-4 sm:p-5">
                   <h3 className="text-sm font-bold text-[#14161A]">
-                    3. 실행 처방은 어떻게 뽑나요?
+                    3. 실행 전략은 어떻게 뽑나요?
                   </h3>
                   <p className="mt-1.5 text-sm leading-relaxed text-[#343A44]">
                     AI 6곳이 실제로 어떤 사이트(네이버 블로그, 플레이스,
                     홈페이지, 유튜브, 전문 플랫폼 등)를 보고 추천했는지 집계한
-                    뒤, 정해진 기준에 따라 지금 가장 급한 일부터 3~5가지로
-                    정리해 드립니다.
+                    뒤, 정해진 기준에 따라 지금 가장 급한 일부터 3~5가지
+                    우선 과제로 정리해 드립니다.
                   </p>
                 </div>
 
@@ -210,7 +210,7 @@ export default async function MethodologyPage() {
                   GenRank.com (Source: GenRank.com)
                 </strong>
                 에서 실시간으로 불러옵니다. AI 추천 차이(맹점 지수), 공략 기회
-                점수, 실행 처방은 이 데이터를 바탕으로 동네AI처방(DevLuce)이
+                점수, 맞춤 실행 전략은 이 데이터를 바탕으로 AI상권레이더(DevLuce)가
                 자체 계산한 지표입니다.
               </p>
 
@@ -375,13 +375,13 @@ export default async function MethodologyPage() {
               </p>
             </section>
 
-            {/* Section 4: Citation Classification & GEO Rules */}
+            {/* Section 4: Citation Classification & Action Rules */}
             <section
-              id="prescriptions"
+              id="action-rules"
               className="scroll-mt-24 space-y-3 border-t border-[#DCD7CD] pt-8"
             >
               <h3 className="text-xl font-bold tracking-[-0.02em] text-[#14161A]">
-                참고 출처 채널 분류와 실행 처방 규칙
+                참고 출처 채널 분류와 실행 전략 규칙
               </h3>
               <p className="text-sm leading-relaxed text-[#343A44]">
                 6개 AI가 실제 답변에 참고한 사이트를 8개 채널(네이버 블로그,
@@ -389,7 +389,7 @@ export default async function MethodologyPage() {
                 언론·전문 플랫폼, 공식 홈페이지·기타)로 분류한 뒤 아래 규칙을
                 우선순위 순으로 적용합니다. 해당하는 규칙이 3개 미만이면 가장 많이
                 참고된 상위 2개 채널과 대표 질문 기반 제안을 더해 항상 3~5개
-                처방을 제공합니다.
+                실행 가이드를 제공합니다.
               </p>
 
               <div className="scroll-x-clean overflow-x-auto rounded-lg border border-[#E4E0D8] bg-white">
@@ -399,7 +399,7 @@ export default async function MethodologyPage() {
                       <th className="whitespace-nowrap px-3.5 py-2.5">코드</th>
                       <th className="whitespace-nowrap px-3.5 py-2.5">발동 조건</th>
                       <th className="whitespace-nowrap px-3.5 py-2.5">우선순위</th>
-                      <th className="whitespace-nowrap px-3.5 py-2.5">처방 방향</th>
+                      <th className="whitespace-nowrap px-3.5 py-2.5">실행 방향</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#EFECE5] text-[#343A44]">

@@ -261,7 +261,7 @@ export function OverviewHubClient({
           </div>
         ) : null}
 
-        {/* Main 2-Column Workspace: Map/List + Clinical Rx Summary Sheet */}
+        {/* Main 2-Column Workspace: Map/List + Selected District Summary Sheet */}
         <section className="grid items-start gap-6 xl:grid-cols-[minmax(0,1.42fr)_minmax(0,0.98fr)]">
           {/* Left: Map / List Sheet */}
           <div className="min-w-0 rounded-xl border border-[#E4E0D8] bg-white p-4 sm:p-5">
@@ -409,7 +409,7 @@ export function OverviewHubClient({
             )}
           </div>
 
-          {/* Right: Editorial Clinical Rx Summary Sheet (Flat Hairline Divisions, Zero Nested Cards) */}
+          {/* Right: Editorial Selected District Summary Sheet (Flat Hairline Divisions, Zero Nested Cards) */}
           <aside className="min-w-0 overflow-hidden rounded-xl border border-[#D8D3C8] bg-white">
             {selectedItem ? (
               <div className="divide-y divide-[#EFECE5]">
@@ -570,7 +570,7 @@ export function OverviewHubClient({
                       prefetch={false}
                       className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-[#14161A] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#2B3038]"
                     >
-                      <span>상세 진단과 처방 보기</span>
+                      <span>상세 진단과 실행 전략</span>
                       <svg
                         viewBox="0 0 16 16"
                         fill="none"

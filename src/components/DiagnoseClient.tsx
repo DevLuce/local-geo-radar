@@ -384,13 +384,13 @@ export function DiagnoseClient({ data, meta }: DiagnoseClientProps) {
             >
               <p className="font-medium">
                 &ldquo;{brandQuery.trim()}&rdquo;은 아직 상위 추천 목록에 없어요.
-                아래 맞춤 실행 처방부터 적용해 AI가 참고할 정보를 채워 보세요.
+                아래 맞춤 실행 전략부터 적용해 AI가 참고할 정보를 채워 보세요.
               </p>
               <a
-                href="#rx-prescriptions"
+                href="#action-plan"
                 className="shrink-0 text-xs font-bold text-[#14161A] underline"
               >
-                맞춤 처방 보기
+                실행 전략 보기
               </a>
             </div>
           ) : null}
@@ -551,15 +551,15 @@ export function DiagnoseClient({ data, meta }: DiagnoseClientProps) {
           </div>
         </section>
 
-        {/* Clinical GEO Action Prescription Plan (Full-Width Structured Rx Cards, Zero Left-Bar Hack) */}
+        {/* Actionable AI Visibility Strategy Plan (Full-Width Structured Cards, Zero Left-Bar Hack) */}
         <section
-          id="rx-prescriptions"
+          id="action-plan"
           className="min-w-0 rounded-xl border border-[#D8D3C8] bg-white p-5 sm:p-6"
         >
           <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
             <div>
               <h2 className="text-lg font-bold tracking-[-0.015em] text-[#14161A]">
-                지금 바로 실행할 AI 노출 처방 ({diagnosis.prescriptions.length}건)
+                지금 바로 실행할 AI 노출 전략 ({diagnosis.prescriptions.length}건)
               </h2>
               <p className="mt-0.5 text-xs text-[#6C727E]">
                 이 상권의 실제 AI 추천과 참고 출처 데이터를 분석해 우선순위가 높은
@@ -576,11 +576,11 @@ export function DiagnoseClient({ data, meta }: DiagnoseClientProps) {
           </div>
 
           <div className="mt-4 grid gap-4 lg:grid-cols-3">
-            {diagnosis.prescriptions.map((rx, idx) => {
-              const pStyle = getPriorityStyle(rx.priority);
+            {diagnosis.prescriptions.map((item, idx) => {
+              const pStyle = getPriorityStyle(item.priority);
               return (
                 <article
-                  key={rx.id}
+                  key={item.id}
                   className={`flex min-w-0 flex-col justify-between rounded-xl border p-4 ${pStyle.cardClass}`}
                 >
                   <div>
@@ -589,28 +589,28 @@ export function DiagnoseClient({ data, meta }: DiagnoseClientProps) {
                         <span
                           className={`rounded border px-1.5 py-0.5 text-[11px] font-bold ${pStyle.indexClass}`}
                         >
-                          처방 {idx + 1}
+                          우선 과제 {idx + 1}
                         </span>
                         <span
                           className={`rounded px-2 py-0.5 text-[11px] font-bold ${pStyle.badgeClass}`}
                         >
-                          {rx.badgeKo}
+                          {item.badgeKo}
                         </span>
                       </div>
                       <span className="font-data text-[11px] font-medium text-[#6C727E]">
-                        {rx.isFallback ? "추가 제안" : `규칙 ${rx.ruleId}`}
+                        {item.isFallback ? "추가 제안" : `규칙 ${item.ruleId}`}
                       </span>
                     </div>
 
                     <h3 className="mt-3 text-[15px] font-bold leading-snug text-[#14161A]">
-                      {rx.title}
+                      {item.title}
                     </h3>
                     <p className="mt-1.5 text-xs leading-relaxed text-[#4A505A]">
-                      {rx.rationale}
+                      {item.rationale}
                     </p>
 
                     <ul className="mt-3 space-y-2 border-t border-[#EFECE5] pt-3 text-xs leading-relaxed text-[#14161A]">
-                      {rx.actions.map((action) => (
+                      {item.actions.map((action) => (
                         <li key={action} className="flex items-start gap-2">
                           <svg
                             viewBox="0 0 16 16"
@@ -632,13 +632,13 @@ export function DiagnoseClient({ data, meta }: DiagnoseClientProps) {
                     </ul>
                   </div>
 
-                  {rx.exampleQuestions.length > 0 ? (
+                  {item.exampleQuestions.length > 0 ? (
                     <div className="mt-3.5 border-t border-[#EFECE5] pt-2.5">
                       <p className="text-[10px] font-semibold text-[#6C727E]">
                         손님이 실제로 묻는 질문
                       </p>
                       <div className="mt-1 flex flex-wrap gap-1">
-                        {rx.exampleQuestions.map((q) => (
+                        {item.exampleQuestions.map((q) => (
                           <span
                             key={q}
                             className="rounded border border-[#E4E0D8] bg-white px-2 py-0.5 text-[11px] font-medium text-[#343A44]"

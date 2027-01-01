@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { BrandMark } from "@/components/BrandMark";
 
 interface SiteHeaderProps {
   weekStart?: string | null;
@@ -20,32 +21,13 @@ export function SiteHeader({
             href="/"
             className="group flex items-center gap-2.5 text-[#14161A] transition-opacity hover:opacity-85"
           >
-            {/* Clinical Rx Monogram Mark */}
-            <span
-              className="relative flex h-8 w-8 items-center justify-center rounded-md bg-[#14161A] text-white"
-              aria-hidden="true"
-            >
-              <svg
-                viewBox="0 0 24 24"
-                className="h-4.5 w-4.5"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M5 17V6h4.5a3 3 0 0 1 0 6H5" />
-                <path d="M9.5 12 18 19" />
-                <path d="M18 12l-5 7" />
-              </svg>
-              <span className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-[#C4342D] ring-2 ring-white" />
-            </span>
+            <BrandMark className="h-8 w-8 shrink-0" />
             <span className="flex flex-col leading-none">
               <span className="text-[15px] font-bold tracking-[-0.02em] text-[#14161A]">
-                동네AI처방
+                AI상권레이더
               </span>
               <span className="mt-0.5 font-data text-[10px] font-medium tracking-[0.04em] text-[#6C727E]">
-                LOCAL GEO RADAR
+                LOCAL AI RADAR
               </span>
             </span>
           </Link>

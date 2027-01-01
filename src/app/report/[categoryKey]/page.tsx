@@ -18,7 +18,7 @@ export async function generateMetadata({
 }: ReportPageProps): Promise<Metadata> {
   const { categoryKey } = await params;
   return {
-    title: `${decodeURIComponent(categoryKey)} 1페이지 진단 리포트 | 동네AI처방`,
+    title: `${decodeURIComponent(categoryKey)} 1페이지 진단 리포트 | AI상권레이더`,
     description:
       "A4 세로 1장으로 바로 인쇄하거나 PDF로 저장하는 우리 동네 AI 상권 진단 및 30일 실행 체크리스트",
   };

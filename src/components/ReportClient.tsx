@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
+import { BrandMark } from "@/components/BrandMark";
 import {
   getDivergenceStyle,
   getOpportunityStyle,
@@ -147,34 +148,17 @@ export function ReportClient({
 
       {/* A4 Portrait 1-Page Print-Editorial Diagnostic Sheet */}
       <article className="print-sheet mx-auto mt-6 max-w-[210mm] rounded border border-[#D8D3C8] bg-white p-7 shadow-[0_14px_38px_-22px_rgba(20,22,26,0.28)] sm:p-8 print:mt-0 print:rounded-none">
-        {/* Masthead (No Eyebrow Above H1; RX Monogram + Title + Right Meta Block) */}
+        {/* Masthead (Radar Pin BrandMark + Title + Right Meta Block) */}
         <header className="flex items-start justify-between gap-4 border-b-2 border-[#14161A] pb-3.5">
           <div className="flex items-start gap-3">
-            <span
-              className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded bg-[#14161A] text-white"
-              aria-hidden="true"
-            >
-              <svg
-                viewBox="0 0 24 24"
-                className="h-5 w-5"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M5 17V6h4.5a3 3 0 0 1 0 6H5" />
-                <path d="M9.5 12 18 19" />
-                <path d="M18 12l-5 7" />
-              </svg>
-            </span>
+            <BrandMark className="mt-0.5 h-9 w-9 shrink-0" />
             <div>
               <h1 className="text-2xl font-bold tracking-[-0.025em] text-[#14161A]">
                 {diagnosis.regionName ?? diagnosis.regionSlug} ·{" "}
                 {diagnosis.categoryName}
               </h1>
               <p className="mt-0.5 text-xs text-[#4A505A]">
-                동네AI처방 1페이지 AI 상권 진단 리포트
+                AI상권레이더 1페이지 상권 진단 리포트
                 {diagnosis.questionText
                   ? ` · 실제 질문 "${diagnosis.questionText}"`
                   : ""}
@@ -191,8 +175,8 @@ export function ReportClient({
                 </span>
               </div>
             ) : (
-              <span className="inline-block rounded bg-[#14161A] px-2.5 py-1 text-[10px] font-bold tracking-wide text-white">
-                동네AI처방 리포트
+              <span className="inline-block rounded bg-[#14161A] px-2.5 py-1 font-data text-[10px] font-bold tracking-wide text-white">
+                LOCAL AI RADAR
               </span>
             )}
             <p className="mt-1 font-data text-[11px] text-[#4A505A]">
@@ -427,7 +411,7 @@ export function ReportClient({
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex flex-wrap items-center gap-1.5">
                         <span className="text-[10px] font-bold text-[#6C727E]">
-                          처방 {idx + 1}
+                          우선 과제 {idx + 1}
                         </span>
                         <span
                           className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${pStyle.badgeClass}`}
@@ -462,8 +446,8 @@ export function ReportClient({
           <p className="font-semibold text-[#14161A]">
             Source: GenRank.com{" "}
             <span className="font-normal text-[#4A505A]">
-              · AI 추천 차이(맹점 지수)·공략 기회 점수·실행 처방은
-              동네AI처방(DevLuce) 자체 계산 지표
+              · AI 추천 차이(맹점 지수)·공략 기회 점수·실행 전략은
+              AI상권레이더(DevLuce) 자체 계산 지표
             </span>
           </p>
           <p className="font-data text-[#6C727E]">
