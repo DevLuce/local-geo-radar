@@ -8,12 +8,12 @@ export function SiteFooter() {
           <p className="font-semibold text-[#14161A]">
             Source: GenRank.com{" "}
             <span className="font-normal text-[#6C727E]">
-              · API v2 실시간 연동
+              · AI 추천 데이터 실시간 연동
             </span>
           </p>
           <p className="max-w-3xl leading-relaxed">
-            AI 맹점 지수, 공략 기회 지수, GEO 실행 처방전은 GenRank API v2 실측
-            데이터를 바탕으로 동네AI처방(DevLuce)이 독자 산출한 의사결정 지표이며,
+            AI 추천 차이(맹점 지수), 공략 기회 점수, 맞춤 실행 처방은 GenRank
+            API v2 데이터를 바탕으로 동네AI처방(DevLuce)이 자체 계산한 지표이며,
             GenRank.com의 공식 해석이나 보증을 의미하지 않습니다.
           </p>
         </div>
@@ -22,7 +22,7 @@ export function SiteFooter() {
             href="/methodology"
             className="font-semibold text-[#14161A] underline decoration-[#C8C3B8] hover:decoration-[#14161A]"
           >
-            지표 산출 근거
+            계산 방법 보기
           </Link>
           <span className="font-data text-[11px] text-[#6C727E]">DevLuce</span>
         </div>

@@ -97,33 +97,33 @@ export function ReportClient({
               href="/"
               className="rounded-lg border border-[#E4E0D8] bg-[#F7F5F0] px-3 py-1.5 text-xs font-semibold text-[#4A505A] hover:bg-[#EFECE5]"
             >
-              지도 허브
+              AI 추천 지도
             </Link>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
             <label className="sr-only" htmlFor="report-agency-input">
-              발행처 또는 대행사명 입력
+              작성자 또는 대행사명 입력
             </label>
             <input
               id="report-agency-input"
               type="text"
               value={agency}
               onChange={(e) => setAgency(e.target.value)}
-              placeholder="발행처/대행사명 (선택)"
+              placeholder="작성자·대행사명 (선택)"
               className="w-44 rounded-lg border border-[#D8D3C8] bg-[#F7F5F0] px-3 py-1.5 text-xs text-[#14161A] placeholder:text-[#6C727E] focus:border-[#14161A] focus:bg-white focus:outline-none"
             />
 
             <label className="sr-only" htmlFor="report-target-input">
-              타깃 상호명 입력
+              진단할 가게 이름 입력
             </label>
             <input
               id="report-target-input"
               type="text"
               value={targetBrand}
               onChange={(e) => setTargetBrand(e.target.value)}
-              placeholder="타깃 상호명 (선택)"
-              className="w-40 rounded-lg border border-[#D8D3C8] bg-[#F7F5F0] px-3 py-1.5 text-xs text-[#14161A] placeholder:text-[#6C727E] focus:border-[#14161A] focus:bg-white focus:outline-none"
+              placeholder="진단할 가게 이름 (선택)"
+              className="w-44 rounded-lg border border-[#D8D3C8] bg-[#F7F5F0] px-3 py-1.5 text-xs text-[#14161A] placeholder:text-[#6C727E] focus:border-[#14161A] focus:bg-white focus:outline-none"
             />
 
             <button
@@ -139,7 +139,7 @@ export function ReportClient({
               onClick={handleCopyShareLink}
               className="rounded-lg border border-[#D8D3C8] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#14161A] hover:bg-[#F7F5F0]"
             >
-              {copied ? "공유 링크 복사됨" : "공유 링크 복사"}
+              {copied ? "링크를 복사했어요" : "공유 링크 복사"}
             </button>
           </div>
         </div>
@@ -174,9 +174,9 @@ export function ReportClient({
                 {diagnosis.categoryName}
               </h1>
               <p className="mt-0.5 text-xs text-[#4A505A]">
-                동네AI처방 1페이지 로컬 AI 상권 진단 리포트
+                동네AI처방 1페이지 AI 상권 진단 리포트
                 {diagnosis.questionText
-                  ? ` · 실측 질문 "${diagnosis.questionText}"`
+                  ? ` · 실제 질문 "${diagnosis.questionText}"`
                   : ""}
               </p>
             </div>
@@ -185,32 +185,29 @@ export function ReportClient({
           <div className="shrink-0 text-right">
             {agency.trim() ? (
               <div className="inline-flex items-center gap-1.5 rounded border border-[#D8D3C8] bg-[#F7F5F0] px-2.5 py-1 text-xs">
-                <span className="text-[#6C727E]">Prepared by</span>
+                <span className="text-[#6C727E]">작성</span>
                 <span className="font-bold text-[#14161A]">
                   {agency.trim()}
                 </span>
               </div>
             ) : (
-              <span className="inline-block rounded bg-[#14161A] px-2.5 py-1 font-data text-[10px] font-bold tracking-wide text-white">
-                LOCAL GEO RADAR
+              <span className="inline-block rounded bg-[#14161A] px-2.5 py-1 text-[10px] font-bold tracking-wide text-white">
+                동네AI처방 리포트
               </span>
             )}
             <p className="mt-1 font-data text-[11px] text-[#4A505A]">
-              기준 주간 {diagnosis.weekStart}
-              {diagnosis.methodologyVersion
-                ? ` · GenRank v${diagnosis.methodologyVersion}`
-                : ""}
+              {diagnosis.weekStart} 기준
             </p>
             {normalizedTarget.length >= 2 ? (
               <p className="mt-0.5 text-[11px] font-semibold">
                 {targetMatch ? (
                   <span className="text-[#0F6E66]">
-                    타깃 &ldquo;{targetMatch.name}&rdquo; 종합 #{targetMatch.rank}
-                    위 확인
+                    진단 대상 &ldquo;{targetMatch.name}&rdquo; 전체 #{targetMatch.rank}
+                    위
                   </span>
                 ) : (
                   <span className="text-[#A82721]">
-                    타깃 &ldquo;{targetBrand.trim()}&rdquo; 상위권 미노출
+                    진단 대상 &ldquo;{targetBrand.trim()}&rdquo; 상위 추천 미노출
                   </span>
                 )}
               </p>
@@ -222,7 +219,7 @@ export function ReportClient({
         <section className="print-avoid-break mt-4 grid grid-cols-3 divide-x divide-[#E4E0D8] border-y border-[#E4E0D8] bg-[#FAF8F4]/70">
           <div className="px-3.5 py-3">
             <div className="flex items-center justify-between text-[11px]">
-              <span className="font-bold text-[#4A505A]">AI 맹점 지수</span>
+              <span className="font-bold text-[#4A505A]">AI 추천 차이</span>
               <span
                 className={`rounded border px-1.5 py-0.5 text-[10px] font-bold ${divStyle.badgeClass}`}
               >
@@ -236,13 +233,13 @@ export function ReportClient({
               </span>
             </p>
             <p className="mt-0.5 text-[10px] text-[#6C727E]">
-              해외 AI(4) vs 네이버 AI(2) 괴리
+              해외 AI(4)와 네이버 AI(2)의 추천 차이
             </p>
           </div>
 
           <div className="px-3.5 py-3">
             <div className="flex items-center justify-between text-[11px]">
-              <span className="font-bold text-[#4A505A]">공략 기회 지수</span>
+              <span className="font-bold text-[#4A505A]">공략 기회 점수</span>
               <span
                 className={`rounded border px-1.5 py-0.5 font-data text-[10px] font-bold ${oppStyle.badgeClass}`}
               >
@@ -256,26 +253,26 @@ export function ReportClient({
               </span>
             </p>
             <p className="mt-0.5 font-data text-[10px] text-[#6C727E]">
-              경합 {diagnosis.opportunity.components.ciOverlapScore} · 분산{" "}
-              {diagnosis.opportunity.components.volatilityScore} · 비독점{" "}
+              격차 {diagnosis.opportunity.components.ciOverlapScore} · 엇갈림{" "}
+              {diagnosis.opportunity.components.volatilityScore} · 분산{" "}
               {diagnosis.opportunity.components.fragmentationScore}
             </p>
           </div>
 
           <div className="px-3.5 py-3">
             <div className="flex items-center justify-between text-[11px]">
-              <span className="font-bold text-[#4A505A]">최다 인용 채널</span>
+              <span className="font-bold text-[#4A505A]">가장 많이 참고한 곳</span>
               <span className="font-data text-[10px] font-medium text-[#6C727E]">
                 총 {diagnosis.citations.totalCount}건
               </span>
             </div>
             <p className="mt-1 truncate text-lg font-bold text-[#14161A]">
-              {topChannel?.labelKo ?? "집계 없음"}
+              {topChannel?.labelKo ?? "참고 출처 없음"}
             </p>
             <p className="mt-0.5 font-data text-[10px] font-semibold text-[#244A70]">
               {topChannel
-                ? `전체 인용의 ${topChannel.sharePct.toFixed(1)}% (${topChannel.count}건)`
-                : "인용 데이터 없음"}
+                ? `전체 참고 출처의 ${topChannel.sharePct.toFixed(1)}% (${topChannel.count}건)`
+                : "참고 출처 데이터 없음"}
             </p>
           </div>
         </section>
@@ -284,16 +281,16 @@ export function ReportClient({
         <section className="print-avoid-break mt-4">
           <div className="mb-1.5 flex items-baseline justify-between">
             <h2 className="text-xs font-bold text-[#14161A]">
-              해외 AI TOP 5 vs 국내 네이버 AI TOP 5 추천 비교
+              해외 AI 추천 TOP 5 vs 네이버 AI 추천 TOP 5
             </h2>
             <span className="text-[10px] text-[#6C727E]">
-              4주 실측 패널 가중 집계 기준
+              최근 4주 실제 추천 집계 기준
             </span>
           </div>
           <div className="grid grid-cols-2 divide-x divide-[#D8D3C8] overflow-hidden rounded border border-[#D8D3C8]">
             <div>
               <div className="border-b border-[#D8D3C8] bg-[#F0F5FA] px-3 py-1.5 text-[11px] font-bold text-[#1E3F62]">
-                해외 AI 그룹 (ChatGPT · Claude · Gemini · Google)
+                해외 AI (ChatGPT · Claude · Gemini · Google)
               </div>
               <ol className="divide-y divide-[#EFECE5] bg-white text-xs">
                 {diagnosis.divergence.globalTop5.length > 0 ? (
@@ -316,7 +313,7 @@ export function ReportClient({
                         </span>
                         {isTarget ? (
                           <span className="shrink-0 rounded bg-[#14161A] px-1.5 py-0.5 text-[9px] font-bold text-white">
-                            타깃
+                            우리 가게
                           </span>
                         ) : null}
                       </li>
@@ -330,7 +327,7 @@ export function ReportClient({
 
             <div>
               <div className="border-b border-[#D8D3C8] bg-[#EEF7F6] px-3 py-1.5 text-[11px] font-bold text-[#0D5B54]">
-                국내 네이버 AI 그룹 (네이버 AI 브리핑 · AI탭)
+                네이버 AI (네이버 AI 브리핑 · AI탭)
               </div>
               <ol className="divide-y divide-[#EFECE5] bg-white text-xs">
                 {diagnosis.divergence.domesticTop5.length > 0 ? (
@@ -353,7 +350,7 @@ export function ReportClient({
                         </span>
                         {isTarget ? (
                           <span className="shrink-0 rounded bg-[#14161A] px-1.5 py-0.5 text-[9px] font-bold text-white">
-                            타깃
+                            우리 가게
                           </span>
                         ) : null}
                       </li>
@@ -371,10 +368,10 @@ export function ReportClient({
         <section className="print-avoid-break mt-4 border-t border-[#E4E0D8] pt-3">
           <div className="mb-2 flex items-baseline justify-between">
             <h2 className="text-xs font-bold text-[#14161A]">
-              AI 인용 출처 채널 비중
+              AI가 추천할 때 참고한 곳 비중
             </h2>
             <span className="text-[10px] text-[#6C727E]">
-              6개 AI 모델 응답별 고유 도메인 집계 기준
+              6개 AI 답변에서 참고한 사이트(도메인) 기준
             </span>
           </div>
           {diagnosis.citations.topChannels.length > 0 ? (
@@ -400,18 +397,18 @@ export function ReportClient({
               ))}
             </div>
           ) : (
-            <p className="text-xs text-[#6C727E]">인용 출처 집계 없음</p>
+            <p className="text-xs text-[#6C727E]">참고 출처 집계 없음</p>
           )}
         </section>
 
-        {/* 30-Day GEO Execution Checklist (Rx 01 ~ Rx 03) */}
+        {/* 30-Day Execution Checklist (Top 3) */}
         <section className="print-avoid-break mt-4 border-t border-[#E4E0D8] pt-3">
           <div className="mb-2 flex items-baseline justify-between">
             <h2 className="text-xs font-bold text-[#14161A]">
-              30일 GEO 실행 처방 체크리스트 (우선순위 TOP 3)
+              앞으로 30일, 바로 실행할 체크리스트 (핵심 3가지)
             </h2>
             <span className="text-[10px] text-[#6C727E]">
-              실측 지표 기반 결정론적 처방
+              실제 데이터로 뽑은 우선 실행 과제
             </span>
           </div>
           <div className="divide-y divide-[#E4E0D8] rounded border border-[#D8D3C8]">
@@ -429,8 +426,8 @@ export function ReportClient({
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="font-data text-[10px] font-bold text-[#6C727E]">
-                          Rx 0{idx + 1}
+                        <span className="text-[10px] font-bold text-[#6C727E]">
+                          처방 {idx + 1}
                         </span>
                         <span
                           className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${pStyle.badgeClass}`}
@@ -450,7 +447,7 @@ export function ReportClient({
                     </p>
                     {rx.actions[0] ? (
                       <p className="mt-0.5 text-[11px] font-semibold text-[#14161A]">
-                        실행: {rx.actions[0]}
+                        바로 할 일: {rx.actions[0]}
                       </p>
                     ) : null}
                   </div>
@@ -463,10 +460,10 @@ export function ReportClient({
         {/* Crisp 1-Line Editorial Print Footer */}
         <footer className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#14161A] pt-2.5 text-[10px] text-[#4A505A]">
           <p className="font-semibold text-[#14161A]">
-            Source: GenRank.com (API v2){" "}
+            Source: GenRank.com{" "}
             <span className="font-normal text-[#4A505A]">
-              · AI 맹점 지수·공략 기회 지수·GEO 처방전은 동네AI처방(DevLuce) 독자
-              산출 지표
+              · AI 추천 차이(맹점 지수)·공략 기회 점수·실행 처방은
+              동네AI처방(DevLuce) 자체 계산 지표
             </span>
           </p>
           <p className="font-data text-[#6C727E]">

@@ -9,17 +9,18 @@ import type { MetaApiResponse } from "@/lib/genrank/types";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "지표 산출 근거 & 데이터 투명성 안내 | 동네AI처방",
+  title: "점수 계산 방법과 데이터 투명성 안내 | 동네AI처방",
   description:
-    "AI 맹점 지수, 공략 기회 지수, 인용 출처 채널 분류 및 결정론적 GEO 처방 규칙과 데이터 캐시·한계 안내",
+    "AI 추천 차이(맹점 지수), 공략 기회 점수, 맞춤 실행 처방이 어떻게 계산되는지 쉽게 설명하고 정확한 공식과 데이터 운용 기준을 공개합니다.",
 };
 
 const SECTION_NAV = [
-  { id: "scope", label: "데이터 출처와 모델 패널" },
-  { id: "divergence", label: "AI 맹점 지수" },
-  { id: "opportunity", label: "공략 기회 지수" },
-  { id: "prescriptions", label: "인용 분류와 GEO 처방 규칙" },
-  { id: "operations", label: "표본·캐시·쿼터 운용 고지" },
+  { id: "quick-guide", label: "30초 만에 이해하기" },
+  { id: "scope", label: "데이터 출처와 AI 6곳" },
+  { id: "divergence", label: "AI 추천 차이 공식" },
+  { id: "opportunity", label: "공략 기회 점수 공식" },
+  { id: "prescriptions", label: "참고 채널과 처방 규칙" },
+  { id: "operations", label: "표본·캐시·호출 한도 안내" },
 ] as const;
 
 export default async function MethodologyPage() {
@@ -55,16 +56,16 @@ export default async function MethodologyPage() {
         {/* Editorial Monograph Header */}
         <header className="border-b-2 border-[#14161A] pb-5">
           <h1 className="text-2xl font-bold tracking-[-0.025em] text-[#14161A] sm:text-3xl">
-            지표 산출 근거 및 데이터 투명성 안내
+            점수 계산 방법과 데이터 투명성 안내
           </h1>
           <p className="mt-2 max-w-[68ch] text-sm leading-relaxed text-[#4A505A]">
-            동네AI처방(Local GEO Radar)의 모든 점수와 실행 처방은{" "}
+            동네AI처방의 모든 점수와 실행 처방은{" "}
             <strong className="font-semibold text-[#14161A]">
               GenRank.com API v2
             </strong>{" "}
-            실측 데이터를 바탕으로 순수 결정론적 수식으로 계산됩니다. 외부 생성형
-            AI에 문장 생성을 맡기지 않으므로 동일한 입력 데이터에서 항상 동일한
-            근거와 처방이 재현됩니다.
+            실제 조사 데이터를 바탕으로 정해진 공식에 따라 계산합니다. 외부 AI가
+            임의로 문장을 지어내지 않기 때문에 같은 데이터에서는 언제나 같은
+            점수와 처방이 나옵니다.
           </p>
         </header>
 
@@ -75,8 +76,8 @@ export default async function MethodologyPage() {
               aria-label="문서 목차"
               className="sticky top-24 space-y-1 border-l border-[#DCD7CD] pl-3.5 text-xs"
             >
-              <p className="mb-2 font-data text-[10px] font-bold tracking-wider text-[#6C727E]">
-                METHODOLOGY
+              <p className="mb-2 text-[11px] font-bold text-[#6C727E]">
+                목차
               </p>
               {SECTION_NAV.map((item) => (
                 <a
@@ -98,51 +99,127 @@ export default async function MethodologyPage() {
             </nav>
           </aside>
 
-          <div className="max-w-[70ch] space-y-10">
+          <div className="min-w-0 max-w-[70ch] space-y-10">
+            {/* Part 1: 30-Second Plain Korean Guide for Shop Owners */}
+            <section id="quick-guide" className="scroll-mt-24 space-y-4">
+              <div className="space-y-1">
+                <h2 className="text-xl font-bold tracking-[-0.02em] text-[#14161A]">
+                  30초 만에 이해하는 쉬운 설명
+                </h2>
+                <p className="text-xs text-[#6C727E]">
+                  통계나 마케팅 용어 없이 우리 가게 관점에서 핵심만 먼저
+                  정리했어요.
+                </p>
+              </div>
+
+              <div className="divide-y divide-[#E4E0D8] rounded-xl border border-[#D8D3C8] bg-white">
+                <div className="p-4 sm:p-5">
+                  <h3 className="text-sm font-bold text-[#14161A]">
+                    1. AI 추천 차이(맹점 지수)는 무슨 뜻인가요?
+                  </h3>
+                  <p className="mt-1.5 text-sm leading-relaxed text-[#343A44]">
+                    ChatGPT·Gemini 같은 해외 AI가 추천하는 1~5위와 네이버 AI가
+                    추천하는 1~5위가 얼마나 다른지 0~100점으로 보여줍니다.
+                    점수가 높을수록 한쪽 AI에서는 잘 나와도 다른 AI에서는 아예
+                    안 보이는 경우가 많으므로, 두 채널을 함께 챙겨야 합니다.
+                  </p>
+                </div>
+
+                <div className="p-4 sm:p-5">
+                  <h3 className="text-sm font-bold text-[#14161A]">
+                    2. 공략 기회 점수와 S·A·B·C 등급은 어떻게 보나요?
+                  </h3>
+                  <p className="mt-1.5 text-sm leading-relaxed text-[#343A44]">
+                    지금 우리 가게가 도전했을 때 AI 추천 순위에 오르기 얼마나
+                    쉬운지 나타냅니다. 1위와 2위 차이가 작고, AI 6곳이 저마다
+                    다른 곳을 1위로 뽑고, 상위 3곳에 추천이 덜 몰린 상권일수록
+                    점수와 등급(S·A)이 높습니다.
+                  </p>
+                </div>
+
+                <div className="p-4 sm:p-5">
+                  <h3 className="text-sm font-bold text-[#14161A]">
+                    3. 실행 처방은 어떻게 뽑나요?
+                  </h3>
+                  <p className="mt-1.5 text-sm leading-relaxed text-[#343A44]">
+                    AI 6곳이 실제로 어떤 사이트(네이버 블로그, 플레이스,
+                    홈페이지, 유튜브, 전문 플랫폼 등)를 보고 추천했는지 집계한
+                    뒤, 정해진 기준에 따라 지금 가장 급한 일부터 3~5가지로
+                    정리해 드립니다.
+                  </p>
+                </div>
+
+                <div className="p-4 sm:p-5">
+                  <h3 className="text-sm font-bold text-[#14161A]">
+                    4. 왜 지도에는 15개 상권만 먼저 나오나요?
+                  </h3>
+                  <p className="mt-1.5 text-sm leading-relaxed text-[#343A44]">
+                    전국 {activeRegionCount}개 지역과{" "}
+                    {totalRegionalPairs.toLocaleString("ko-KR")}개 상권을 한 번에
+                    불러오면 데이터 호출 한도를 금방 쓰게 됩니다. 그래서 첫
+                    화면 지도에는 권역별 주요 15개 상권을 먼저 보여드리고,
+                    나머지 지역은 상단 검색창에서 동네와 업종을 입력하면 바로
+                    진단할 수 있게 만들었습니다.
+                  </p>
+                </div>
+              </div>
+            </section>
+
+            {/* Part 2 Divider Heading */}
+            <div className="border-t-2 border-[#14161A] pt-6">
+              <h2 className="text-lg font-bold tracking-[-0.02em] text-[#14161A]">
+                정확한 계산 공식과 운용 기준 (전문가·심사위원용)
+              </h2>
+              <p className="mt-1 text-xs leading-relaxed text-[#4A505A]">
+                아래부터는 각 점수의 정확한 수식, 가중치, 데이터 부재 시 대체
+                계산(폴백) 기준과 API 캐시 운용 원칙을 그대로 공개합니다.
+              </p>
+            </div>
+
             {/* Section 1: Data Scope & Model Panel */}
             <section id="scope" className="scroll-mt-24 space-y-4">
-              <h2 className="text-xl font-bold tracking-[-0.02em] text-[#14161A]">
-                데이터 출처와 한국 로컬 AI 모델 패널
-              </h2>
+              <h3 className="text-xl font-bold tracking-[-0.02em] text-[#14161A]">
+                데이터 출처와 한국 로컬 AI 6곳 패널
+              </h3>
 
               {/* Unboxed Ruled 3-Stat Ledger */}
-              <div className="grid grid-cols-3 divide-x divide-[#DCD7CD] border-y border-[#DCD7CD] py-3.5">
-                <div className="pr-4">
-                  <p className="text-xs text-[#6C727E]">활성 측정 지역</p>
-                  <p className="mt-1 font-data text-2xl font-bold text-[#14161A]">
+              <div className="grid grid-cols-1 divide-y divide-[#DCD7CD] border-y border-[#DCD7CD] sm:grid-cols-3 sm:divide-x sm:divide-y-0 sm:py-3.5">
+                <div className="flex items-baseline justify-between py-2.5 sm:block sm:py-0 sm:pr-4">
+                  <p className="text-xs text-[#6C727E]">측정 지역 수</p>
+                  <p className="whitespace-nowrap font-data text-xl font-bold text-[#14161A] sm:mt-1 sm:text-2xl">
                     {activeRegionCount}개
                   </p>
                 </div>
-                <div className="px-4">
+                <div className="flex items-baseline justify-between py-2.5 sm:block sm:px-4 sm:py-0">
                   <p className="text-xs text-[#6C727E]">공개 측정 상권</p>
-                  <p className="mt-1 font-data text-2xl font-bold text-[#14161A]">
+                  <p className="whitespace-nowrap font-data text-xl font-bold text-[#14161A] sm:mt-1 sm:text-2xl">
                     {totalRegionalPairs.toLocaleString("ko-KR")}개
                   </p>
                 </div>
-                <div className="pl-4">
-                  <p className="text-xs text-[#6C727E]">최신 완료 회차</p>
-                  <p className="mt-1 font-data text-xl font-bold text-[#14161A] sm:text-2xl">
+                <div className="flex items-baseline justify-between py-2.5 sm:block sm:py-0 sm:pl-4">
+                  <p className="text-xs text-[#6C727E]">최신 기준일</p>
+                  <p className="whitespace-nowrap font-data text-xl font-bold text-[#14161A] sm:mt-1 sm:text-2xl">
                     {weekStart ?? "실시간"}
                   </p>
                 </div>
               </div>
 
               <p className="text-sm leading-relaxed text-[#343A44]">
-                원본 순위·응답·인용 출처 데이터는{" "}
+                원본 순위, AI 답변, 참고 출처 데이터는{" "}
                 <strong className="font-semibold text-[#14161A]">
-                  Source: GenRank.com
+                  GenRank.com (Source: GenRank.com)
                 </strong>
-                에서 실시간 조회합니다. 아래에 정의된 AI 맹점 지수, 공략 기회 지수,
-                GEO 처방전은 해당 실측 데이터를 기반으로 동네AI처방(DevLuce)이 독자
-                산출한 의사결정 지표입니다.
+                에서 실시간으로 불러옵니다. AI 추천 차이(맹점 지수), 공략 기회
+                점수, 실행 처방은 이 데이터를 바탕으로 동네AI처방(DevLuce)이
+                자체 계산한 지표입니다.
               </p>
 
               {/* Visual Model Panel Split Bar */}
               <div className="space-y-2.5 rounded-lg border border-[#E4E0D8] bg-white p-4">
                 <div className="flex items-center justify-between text-xs font-semibold">
-                  <span className="text-[#244A70]">해외 AI 그룹 · 4개 (56%)</span>
+                  <span className="text-[#244A70]">해외 AI · 4곳 (56%)</span>
                   <span className="text-[#0F6E66]">
-                    국내 네이버 AI 그룹 · 2개 (44%)
+                    네이버 AI · 2곳 (44%)
                   </span>
                 </div>
                 <div className="flex h-3 w-full overflow-hidden rounded-full bg-[#EFECE5]">
@@ -171,14 +248,13 @@ export default async function MethodologyPage() {
               id="divergence"
               className="scroll-mt-24 space-y-3 border-t border-[#DCD7CD] pt-8"
             >
-              <h2 className="text-xl font-bold tracking-[-0.02em] text-[#14161A]">
-                AI 맹점 지수 (0 ~ 100)
-              </h2>
+              <h3 className="text-xl font-bold tracking-[-0.02em] text-[#14161A]">
+                AI 추천 차이 · 맹점 지수 (0 ~ 100)
+              </h3>
               <p className="text-sm leading-relaxed text-[#343A44]">
-                <strong>핵심 해석:</strong> 해외 AI가 추천하는 상위 5곳과 네이버 AI가
-                추천하는 상위 5곳이 얼마나 서로 다른지 측정합니다. 100점에 가까울수록
-                한쪽 플랫폼에서만 노출되고 다른 쪽에서는 완전히 누락되는 맹점이
-                심합니다.
+                해외 AI 그룹의 상위 5곳과 네이버 AI 그룹의 상위 5곳에 순위별
+                가중치(1위 5점 ~ 5위 1점)를 부여해 가중 Jaccard 비유사도를
+                계산합니다.
               </p>
 
               <div className="rounded-lg border border-[#E4E0D8] bg-white p-4 font-data text-xs leading-relaxed text-[#14161A]">
@@ -197,13 +273,13 @@ export default async function MethodologyPage() {
               <ul className="space-y-1.5 text-xs leading-relaxed text-[#4A505A]">
                 <li>
                   <strong className="text-[#14161A]">해석 구간:</strong> 70~100
-                  극심한 맹점 · 40~69 중간 격차 · 0~39 높은 합의
+                  차이가 아주 큼 · 40~69 차이가 있음 · 0~39 추천이 비슷함
                 </li>
                 <li>
-                  <strong className="text-[#14161A]">폴백 기준:</strong> 국내
-                  네이버 그룹 데이터가 없는 경우 전체 개별 모델 쌍(Pairwise) 간
-                  가중 Jaccard 비유사도 평균으로 산출하고 &ldquo;전체 AI 모델 간
-                  편차 기준&rdquo; 배지를 명시합니다.
+                  <strong className="text-[#14161A]">대체 계산(폴백):</strong>{" "}
+                  네이버 AI 그룹 데이터가 없는 경우 전체 개별 모델 쌍(Pairwise)
+                  간 가중 Jaccard 비유사도 평균으로 계산하고 &ldquo;전체 AI 모델
+                  간 비교 기준&rdquo; 안내를 함께 표시합니다.
                 </li>
               </ul>
             </section>
@@ -213,13 +289,13 @@ export default async function MethodologyPage() {
               id="opportunity"
               className="scroll-mt-24 space-y-4 border-t border-[#DCD7CD] pt-8"
             >
-              <h2 className="text-xl font-bold tracking-[-0.02em] text-[#14161A]">
-                공략 기회 지수 (0 ~ 100 · S/A/B/C)
-              </h2>
+              <h3 className="text-xl font-bold tracking-[-0.02em] text-[#14161A]">
+                공략 기회 점수 (0 ~ 100 · S/A/B/C)
+              </h3>
               <p className="text-sm leading-relaxed text-[#343A44]">
-                <strong>핵심 해석:</strong> 특정 브랜드가 확고하게 독점한 상권보다,
-                선두 격차가 좁고 AI 모델마다 1위가 엇갈리며 상위 3곳 집중도가 낮은
-                상권일수록 지금 GEO 공략 시 진입 여지가 크다고 평가합니다.
+                한 업체가 독점한 상권보다 1~2위 격차가 좁고, AI마다 1위가
+                엇갈리며, 상위 3곳 쏠림이 적은 상권을 진입 여지가 큰 상권으로
+                평가합니다.
               </p>
 
               {/* Visual Weight Bar */}
@@ -235,23 +311,23 @@ export default async function MethodologyPage() {
                     style={{ width: "25%" }}
                   />
                 </div>
-                <div className="flex flex-wrap justify-between gap-2 font-data text-[11px] text-[#4A505A]">
-                  <span>선두 경합도 40%</span>
-                  <span>변동·분산도 35%</span>
-                  <span>비독점도 25%</span>
+                <div className="flex flex-wrap justify-between gap-2 text-[11px] font-medium text-[#4A505A]">
+                  <span>1~2위 격차(역전 여지) 40%</span>
+                  <span>AI별 1위 엇갈림 35%</span>
+                  <span>상위 쏠림이 적은 정도 25%</span>
                 </div>
               </div>
 
               <div className="divide-y divide-[#E4E0D8] rounded-lg border border-[#E4E0D8] bg-white text-xs leading-relaxed text-[#343A44]">
                 <div className="p-4">
                   <p className="font-bold text-[#14161A]">
-                    선두 경합도 (가중치 40%)
+                    1~2위 격차 · 선두 경합도 (가중치 40%)
                   </p>
                   <p className="mt-1">
                     95% 신뢰구간이 제공되면 1위 하한과 2~3위 상한의 겹침 비율을
                     사용합니다. 현재 로컬 단일 호출 응답에는 95% 신뢰구간 필드가
-                    직접 제공되지 않으므로 1·2위 언급률 격차 기반 폴백 수식을
-                    투명하게 적용합니다.
+                    포함되지 않으므로 1위와 2위의 추천 비율 차이를 사용한 대체
+                    수식을 적용합니다.
                   </p>
                   <p className="mt-1.5 font-data text-[11px] text-[#244A70]">
                     fallback = clamp(100 - (rate1 - rate2) * 3, 0, 100)
@@ -260,13 +336,13 @@ export default async function MethodologyPage() {
 
                 <div className="p-4">
                   <p className="font-bold text-[#14161A]">
-                    변동·분산도 (가중치 35%)
+                    AI별 1위 엇갈림 · 변동·분산도 (가중치 35%)
                   </p>
                   <p className="mt-1">
-                    전주 대비 순위 델타가 응답에 포함된 경우 순위 변동 절대값과
-                    모델별 1위 분산도를 결합합니다. 로컬 단일 호출 응답에는 전주
-                    순위 델타가 포함되지 않으므로 쿼터 절약을 위해 AI 모델별 1위
-                    분산도 단독 기준을 적용합니다.
+                    전주 대비 순위 변동이 응답에 있으면 순위 변동 폭과 AI별 1위
+                    분산도를 함께 반영합니다. 로컬 단일 호출 응답에는 전주 순위
+                    변동이 없어, 불필요한 추가 API 호출을 막기 위해 AI별 1위
+                    엇갈림(분산도)만 단독으로 반영합니다.
                   </p>
                   <p className="mt-1.5 font-data text-[11px] text-[#244A70]">
                     dispersion = ((M - maxFreq) / (M - 1)) * 100
@@ -275,11 +351,11 @@ export default async function MethodologyPage() {
 
                 <div className="p-4">
                   <p className="font-bold text-[#14161A]">
-                    비독점도 (가중치 25%)
+                    상위 쏠림이 적은 정도 · 비독점도 (가중치 25%)
                   </p>
                   <p className="mt-1">
-                    상위 3개 업체 합산 점유율(top3Share)이 낮을수록 롱테일 신규
-                    진입 여지가 높게 평가됩니다.
+                    상위 3개 업체의 합산 추천 점유율(top3Share)이 낮을수록 신규
+                    매장이 상위권에 들어갈 여지가 크다고 평가합니다.
                   </p>
                   <p className="mt-1.5 font-data text-[11px] text-[#244A70]">
                     fragmentation = clamp((1 - top3Share) * 120, 0, 100)
@@ -287,8 +363,15 @@ export default async function MethodologyPage() {
                 </div>
               </div>
 
-              <p className="font-data text-xs text-[#4A505A]">
-                등급 기준: S (80+) · A (60~79) · B (40~59) · C (&lt;40)
+              <p className="flex flex-wrap items-center gap-x-2 gap-y-1 font-data text-xs text-[#4A505A]">
+                <span>등급 기준:</span>
+                <span className="whitespace-nowrap">S (80+)</span>
+                <span aria-hidden="true">·</span>
+                <span className="whitespace-nowrap">A (60~79)</span>
+                <span aria-hidden="true">·</span>
+                <span className="whitespace-nowrap">B (40~59)</span>
+                <span aria-hidden="true">·</span>
+                <span className="whitespace-nowrap">C (&lt;40)</span>
               </p>
             </section>
 
@@ -297,93 +380,93 @@ export default async function MethodologyPage() {
               id="prescriptions"
               className="scroll-mt-24 space-y-3 border-t border-[#DCD7CD] pt-8"
             >
-              <h2 className="text-xl font-bold tracking-[-0.02em] text-[#14161A]">
-                인용 출처 채널 분류와 GEO 처방 규칙
-              </h2>
+              <h3 className="text-xl font-bold tracking-[-0.02em] text-[#14161A]">
+                참고 출처 채널 분류와 실행 처방 규칙
+              </h3>
               <p className="text-sm leading-relaxed text-[#343A44]">
-                6개 AI 모델이 실제 답변에 인용한 도메인을 8개 채널(네이버 블로그,
-                네이버 플레이스/지도, 네이버 카페, 당근, 유튜브, 외부 블로그,
-                언론·버티컬 플랫폼, 공식 홈페이지/기타)로 분류한 뒤 아래 규칙을
-                우선순위 순으로 평가합니다. 매칭 규칙이 3개 미만이면 최다 인용 상위
-                2개 채널과 실측 대표 질문 기반 보충안을 더해 항상 3~5개 처방을
-                제공합니다.
+                6개 AI가 실제 답변에 참고한 사이트를 8개 채널(네이버 블로그,
+                네이버 플레이스·지도, 네이버 카페, 당근, 유튜브, 티스토리·브런치,
+                언론·전문 플랫폼, 공식 홈페이지·기타)로 분류한 뒤 아래 규칙을
+                우선순위 순으로 적용합니다. 해당하는 규칙이 3개 미만이면 가장 많이
+                참고된 상위 2개 채널과 대표 질문 기반 제안을 더해 항상 3~5개
+                처방을 제공합니다.
               </p>
 
-              <div className="overflow-x-auto rounded-lg border border-[#E4E0D8] bg-white">
-                <table className="min-w-full divide-y divide-[#E4E0D8] text-xs">
+              <div className="scroll-x-clean overflow-x-auto rounded-lg border border-[#E4E0D8] bg-white">
+                <table className="min-w-[540px] w-full divide-y divide-[#E4E0D8] text-xs">
                   <thead className="bg-[#F7F5F0] text-left font-bold text-[#14161A]">
                     <tr>
-                      <th className="px-3.5 py-2.5">코드</th>
-                      <th className="px-3.5 py-2.5">발동 조건</th>
-                      <th className="px-3.5 py-2.5">우선순위</th>
-                      <th className="px-3.5 py-2.5">처방 방향</th>
+                      <th className="whitespace-nowrap px-3.5 py-2.5">코드</th>
+                      <th className="whitespace-nowrap px-3.5 py-2.5">발동 조건</th>
+                      <th className="whitespace-nowrap px-3.5 py-2.5">우선순위</th>
+                      <th className="whitespace-nowrap px-3.5 py-2.5">처방 방향</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#EFECE5] text-[#343A44]">
                     <tr>
-                      <td className="px-3.5 py-2.5 font-data font-bold">R1</td>
-                      <td className="px-3.5 py-2.5">네이버 블로그 인용 ≥ 35%</td>
-                      <td className="px-3.5 py-2.5 font-bold text-[#C4342D]">
-                        긴급
+                      <td className="whitespace-nowrap px-3.5 py-2.5 font-data font-bold">R1</td>
+                      <td className="px-3.5 py-2.5">네이버 블로그 참고 ≥ 35%</td>
+                      <td className="whitespace-nowrap px-3.5 py-2.5 font-bold text-[#C4342D]">
+                        가장 급함
                       </td>
                       <td className="px-3.5 py-2.5">
-                        네이버 블로그 정보형 포스팅 집중 보강
+                        네이버 블로그에 정보성 글 늘리기
                       </td>
                     </tr>
                     <tr>
-                      <td className="px-3.5 py-2.5 font-data font-bold">R2</td>
+                      <td className="whitespace-nowrap px-3.5 py-2.5 font-data font-bold">R2</td>
                       <td className="px-3.5 py-2.5">
-                        네이버 플레이스/지도 ≥ 15% (로컬)
+                        네이버 플레이스·지도 ≥ 15% (로컬)
                       </td>
-                      <td className="px-3.5 py-2.5 font-bold text-[#C4342D]">
-                        긴급
+                      <td className="whitespace-nowrap px-3.5 py-2.5 font-bold text-[#C4342D]">
+                        가장 급함
                       </td>
                       <td className="px-3.5 py-2.5">
-                        플레이스 기본정보·대표 키워드·방문자 리뷰 최신화
+                        플레이스 기본정보와 방문자 리뷰 최신화
                       </td>
                     </tr>
                     <tr>
-                      <td className="px-3.5 py-2.5 font-data font-bold">R3</td>
-                      <td className="px-3.5 py-2.5">AI 맹점 지수 ≥ 50</td>
-                      <td className="px-3.5 py-2.5 font-bold text-[#244A70]">
-                        기회
+                      <td className="whitespace-nowrap px-3.5 py-2.5 font-data font-bold">R3</td>
+                      <td className="px-3.5 py-2.5">AI 추천 차이 ≥ 50</td>
+                      <td className="whitespace-nowrap px-3.5 py-2.5 font-bold text-[#244A70]">
+                        지금 기회
                       </td>
                       <td className="px-3.5 py-2.5">
-                        해외 AI용 공식 홈페이지 FAQ·가격·서비스 구조화
+                        홈페이지 자주 묻는 질문(FAQ)·가격표 정리
                       </td>
                     </tr>
                     <tr>
-                      <td className="px-3.5 py-2.5 font-data font-bold">R4</td>
-                      <td className="px-3.5 py-2.5">공략 기회 지수 ≥ 60</td>
-                      <td className="px-3.5 py-2.5 font-bold text-[#244A70]">
-                        기회
+                      <td className="whitespace-nowrap px-3.5 py-2.5 font-data font-bold">R4</td>
+                      <td className="px-3.5 py-2.5">공략 기회 점수 ≥ 60</td>
+                      <td className="whitespace-nowrap px-3.5 py-2.5 font-bold text-[#244A70]">
+                        지금 기회
                       </td>
                       <td className="px-3.5 py-2.5">
-                        선두 미고착 상권 4~8주 집중 콘텐츠 발행 권고
+                        빈틈 상권 4~8주 집중 콘텐츠 발행
                       </td>
                     </tr>
                     <tr>
-                      <td className="px-3.5 py-2.5 font-data font-bold">R5</td>
+                      <td className="whitespace-nowrap px-3.5 py-2.5 font-data font-bold">R5</td>
                       <td className="px-3.5 py-2.5">
                         유튜브 또는 당근 ≥ 10% (로컬)
                       </td>
-                      <td className="px-3.5 py-2.5 font-bold text-[#0F6E66]">
-                        확장
+                      <td className="whitespace-nowrap px-3.5 py-2.5 font-bold text-[#0F6E66]">
+                        함께 추천
                       </td>
                       <td className="px-3.5 py-2.5">
-                        영상·로컬 커뮤니티 신뢰 신호 보강
+                        유튜브 영상과 당근 소식으로 신뢰도 보강
                       </td>
                     </tr>
                     <tr>
-                      <td className="px-3.5 py-2.5 font-data font-bold">R6</td>
+                      <td className="whitespace-nowrap px-3.5 py-2.5 font-data font-bold">R6</td>
                       <td className="px-3.5 py-2.5">
-                        공식 사이트 + 버티컬/언론 ≥ 20%
+                        공식 홈페이지 + 언론·전문 플랫폼 ≥ 20%
                       </td>
-                      <td className="px-3.5 py-2.5 font-bold text-[#4A505A]">
-                        방어
+                      <td className="whitespace-nowrap px-3.5 py-2.5 font-bold text-[#4A505A]">
+                        기본 점검
                       </td>
                       <td className="px-3.5 py-2.5">
-                        공식 사이트 및 전문 플랫폼 정보 일치성 점검
+                        홈페이지와 전문 플랫폼 매장 정보 통일
                       </td>
                     </tr>
                   </tbody>
@@ -396,35 +479,40 @@ export default async function MethodologyPage() {
               id="operations"
               className="scroll-mt-24 space-y-3 rounded-xl border border-[#DCD7CD] bg-[#EFECE5]/75 p-5"
             >
-              <h2 className="text-sm font-bold text-[#14161A]">
-                기술적 투명성 및 API 운용 고지
-              </h2>
+              <h3 className="text-sm font-bold text-[#14161A]">
+                표본 범위·캐시·호출 한도 운용 안내
+              </h3>
               <ul className="space-y-2 text-xs leading-relaxed text-[#4A505A]">
                 <li>
                   <strong className="text-[#14161A]">표본 범위 정직 표기:</strong>{" "}
-                  메인 지도와 TOP 5는 전국 3,590개 상권을 일괄 크롤링하지 않고
-                  선택 업종의 대표 분석 상권 15곳(일 100회 이하 한도가 적용되는
-                  일요일 KST에는 자동 8곳 축소)을 벌크 1회 요청으로 집계하며,
-                  화면에 실제 표본 수와 전체 측정 지역 수를 함께 명시합니다.
+                  메인 지도와 TOP 5는 전국 3,590개 상권을 일괄 수집하지 않고
+                  선택 업종의 주요 상권 15곳(일 100회 이하 한도가 적용되는
+                  일요일 KST에는 자동 8곳 축소)을 한 번의 묶음 요청으로 집계하며,
+                  화면에 실제 비교 상권 수와 전체 지역 수를 함께 표시합니다.
                 </li>
                 <li>
                   <strong className="text-[#14161A]">
                     단일 키 런타임 캐싱:
                   </strong>{" "}
                   외부 DB나 Redis 없이 서버 전용 API 키 1개로 동작하며, 상권
-                  데이터 24시간·메타데이터 6시간 런타임 캐시와 조건부 ETag 요청을
-                  사용합니다. 원시 API 응답 JSON 덤프를 저장소에 커밋하지 않습니다.
+                  데이터는 24시간, 지역·업종 목록은 6시간 캐시와 조건부 ETag
+                  요청을 사용합니다. API 원본 JSON 파일은 저장소에 넣지
+                  않습니다.
                 </li>
                 <li>
                   <strong className="text-[#14161A]">
-                    최선형(Best-Effort) 쿼터 가드 한계:
+                    최선형(Best-Effort) 호출 보호:
                   </strong>{" "}
-                  서버리스 인스턴스 메모리의 잔여 쿼터 추적은 분산 원자적 카운터가
-                  아닌 최선형 방어입니다. 잔여 호출량이 안전선(일 1,000회 키 기준
+                  서버리스 인스턴스 메모리에서 잔여 호출량을 추적하는 최선형
+                  방어 방식입니다. 남은 호출량이 안전선(일 1,000회 키 기준
                   50회 / 일 100회 키 기준 20회
-                  {dailyLimit ? `, 현재 감지 한도 ${dailyLimit}회/일` : ""})
-                  미만이거나 호출 한도 초과 시 최근 캐시 데이터를 우선 표시하거나
-                  안내 메시지를 반환하며 가짜 수치를 생성하지 않습니다.
+                  {dailyLimit
+                    ? `, 현재 감지 한도 ${dailyLimit.toLocaleString("ko-KR")}회/일`
+                    : ""}
+                  )
+                  미만이거나 한도에 도달하면 먼저 저장된 캐시 데이터를 우선
+                  보여드리거나 안내 메시지를 표시하며, 임의의 가짜 수치는 절대
+                  만들지 않습니다.
                 </li>
               </ul>
             </section>

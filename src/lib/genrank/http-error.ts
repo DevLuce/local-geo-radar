@@ -39,7 +39,8 @@ export function toSafeApiErrorResponse(error: unknown): NextResponse {
 
   return NextResponse.json(
     {
-      error: "일시적인 서버 오류로 데이터를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.",
+      error:
+        "일시적인 오류로 데이터를 불러오지 못했어요. 잠시 후 새로고침하거나 다시 시도해 주세요.",
       code: "UPSTREAM_UNAVAILABLE",
       quota,
       attribution: "Source: GenRank.com",

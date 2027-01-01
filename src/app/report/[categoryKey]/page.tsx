@@ -20,7 +20,7 @@ export async function generateMetadata({
   return {
     title: `${decodeURIComponent(categoryKey)} 1페이지 진단 리포트 | 동네AI처방`,
     description:
-      "A4 세로 1장 인쇄/PDF 저장용 로컬 AI 상권 진단 및 30일 GEO 실행 리포트",
+      "A4 세로 1장으로 바로 인쇄하거나 PDF로 저장하는 우리 동네 AI 상권 진단 및 30일 실행 체크리스트",
   };
 }
 
@@ -43,7 +43,7 @@ export default async function ReportPage({
     const message =
       error instanceof GenRankApiError
         ? error.message
-        : "리포트 데이터를 불러오지 못했습니다.";
+        : "리포트 데이터를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.";
 
     return (
       <div className="flex min-h-screen flex-col bg-[#F7F5F0]">
@@ -51,7 +51,7 @@ export default async function ReportPage({
         <main className="mx-auto flex w-full max-w-2xl flex-1 items-center px-4 py-16">
           <div className="w-full space-y-4 rounded-xl border border-[#D8D3C8] bg-white p-6">
             <h1 className="text-xl font-bold text-[#14161A]">
-              1페이지 리포트를 생성할 수 없습니다
+              1페이지 리포트를 만들지 못했어요
             </h1>
             <p className="text-sm text-[#4A505A]">{message}</p>
             <Link

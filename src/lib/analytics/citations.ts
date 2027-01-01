@@ -18,13 +18,13 @@ export const ALL_CITATION_CHANNELS: readonly CitationChannel[] = [
 
 export const CITATION_CHANNEL_LABELS: Record<CitationChannel, string> = {
   naver_blog: "네이버 블로그",
-  naver_place: "네이버 플레이스/지도",
+  naver_place: "네이버 플레이스·지도",
   naver_cafe: "네이버 카페",
   daangn: "당근",
   youtube: "유튜브",
-  external_blog: "외부 블로그",
-  vertical_media: "언론/버티컬 플랫폼",
-  official_other: "공식 홈페이지/기타",
+  external_blog: "티스토리·브런치",
+  vertical_media: "언론·전문 플랫폼",
+  official_other: "공식 홈페이지·기타",
 };
 
 const EXTERNAL_BLOG_SUFFIXES = [

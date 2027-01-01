@@ -70,7 +70,7 @@ describe("divergence analytics", () => {
     expect(identical.score).toBe(0);
     expect(identical.similarity).toBe(1);
     expect(identical.level).toBe("low");
-    expect(identical.labelKo).toBe("높은 합의");
+    expect(identical.labelKo).toBe("추천이 비슷함");
     expect(identical.method).toBe("group_weighted_jaccard");
     expect(identical.badgeText).toBeNull();
 
@@ -81,7 +81,7 @@ describe("divergence analytics", () => {
     expect(disjoint.score).toBe(100);
     expect(disjoint.similarity).toBe(0);
     expect(disjoint.level).toBe("high");
-    expect(disjoint.labelKo).toBe("극심한 맹점");
+    expect(disjoint.labelKo).toBe("차이가 아주 큼");
     expect(disjoint.method).toBe("group_weighted_jaccard");
   });
 
@@ -110,7 +110,7 @@ describe("divergence analytics", () => {
     });
     expect(mediumDivergence.score).toBe(40);
     expect(mediumDivergence.level).toBe("medium");
-    expect(mediumDivergence.labelKo).toBe("중간 격차");
+    expect(mediumDivergence.labelKo).toBe("차이가 있음");
   });
 
   it("aggregates multiple models per group before comparing global vs domestic", () => {
@@ -157,7 +157,7 @@ describe("divergence analytics", () => {
     // Pair (gpt, claude) sim=1; (gpt, gemini) sim=0; (claude, gemini) sim=0 => mean sim=1/3 => divergence=67
     const result = calculateDivergence({ modelSnapshots: snapshots });
     expect(result.method).toBe("pairwise_model_fallback");
-    expect(result.badgeText).toBe("전체 AI 모델 간 편차 기준");
+    expect(result.badgeText).toBe("전체 AI 모델 간 비교 기준");
     expect(result.score).toBe(67);
     expect(result.level).toBe("medium");
     expect(result.domesticTop5).toEqual([]);
@@ -175,7 +175,7 @@ describe("divergence analytics", () => {
     });
     expect(single.method).toBe("insufficient_models");
     expect(single.score).toBe(0);
-    expect(single.badgeText).toBe("단일 모델 데이터(비교 불가)");
+    expect(single.badgeText).toBe("AI 1곳 데이터만 있어 비교할 수 없어요");
 
     const empty = calculateDivergence({ modelSnapshots: [] });
     expect(empty.method).toBe("insufficient_models");

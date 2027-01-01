@@ -119,7 +119,8 @@ export async function getOverviewPayload(params?: {
 
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(rawIndustry)) {
     throw new GenRankApiError({
-      message: "유효하지 않은 업종 키 형식입니다.",
+      message:
+        "선택한 업종 정보를 찾을 수 없어요. 상단 업종 탭이나 검색창에서 다시 골라 주세요.",
       status: 400,
       code: "INVALID_INDUSTRY",
     });
@@ -146,7 +147,8 @@ export async function getOverviewPayload(params?: {
 
   if (availableRegionSlugs.length === 0) {
     throw new GenRankApiError({
-      message: `요청한 업종(${rawIndustry})은 현재 지역 지수에서 지원되지 않습니다.`,
+      message:
+        "선택한 업종은 아직 지역별 데이터가 없어요. 다른 업종이나 지역을 골라 보세요.",
       status: 400,
       code: "INVALID_INDUSTRY",
     });
@@ -180,7 +182,7 @@ export async function getOverviewPayload(params?: {
     shortNameKo: featured?.shortNameKo ?? categoryRecord?.name_ko ?? rawIndustry,
     descriptionKo:
       featured?.descriptionKo ??
-      `${categoryRecord?.name_ko ?? rawIndustry} 주요 분석 상권 AI 맹점 및 공략 기회 분석`,
+      `${categoryRecord?.name_ko ?? rawIndustry} 주요 상권 AI 추천 차이와 공략 기회 분석`,
     publishedRegionCount: availableRegionSlugs.length,
   };
 
@@ -265,7 +267,7 @@ export async function getDiagnosePayload(
   if (!parsed) {
     throw new GenRankApiError({
       message:
-        "유효하지 않은 진단 키입니다. '{업종키}--{지역슬러그}' 형식(예: services-health-dental--seoul-gangnam)을 사용해 주세요.",
+        "요청하신 상권 주소를 찾을 수 없어요. 지도나 상단 검색창에서 원하는 동네와 업종을 다시 선택해 주세요.",
       status: 400,
       code: "INVALID_DIAGNOSIS_KEY",
     });

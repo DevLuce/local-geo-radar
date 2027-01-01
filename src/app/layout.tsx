@@ -17,9 +17,9 @@ const ibmPlexMono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "동네AI처방 | Local GEO Radar",
+  title: "동네AI처방 | 우리 동네 AI 추천 지도",
   description:
-    "GenRank.com API v2 기반 전국 75개 지역 해외 AI·네이버 AI 추천 격차 지도, 공략 기회 지수, 결정론적 GEO 실행 처방전",
+    "전국 75개 지역에서 ChatGPT·Gemini 같은 해외 AI와 네이버 AI가 어디를 추천하는지 비교하고, 우리 가게 맞춤 AI 노출 처방을 확인하세요. Source: GenRank.com",
 };
 
 export default function RootLayout({

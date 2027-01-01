@@ -145,8 +145,8 @@ export async function genrankFetch<T>(
     const isAbort = error instanceof Error && error.name === "AbortError";
     throw new GenRankApiError({
       message: isAbort
-        ? "GenRank API 요청 시간이 초과되었습니다."
-        : "GenRank API 네트워크 연결에 실패했습니다.",
+        ? "데이터를 불러오는 시간이 너무 오래 걸려 요청이 중단되었어요. 잠시 후 다시 시도해 주세요."
+        : "데이터 서버와 연결하지 못했어요. 잠시 후 다시 시도해 주세요.",
       status: 503,
       code: isAbort ? "UPSTREAM_TIMEOUT" : "NETWORK_ERROR",
     });

@@ -476,8 +476,8 @@ export function adaptRegionalQuestionToDiagnosis(
 
   const formulaNotes: string[] = [
     divergence.badgeText
-      ? `AI 맹점 지수: ${divergence.badgeText} (비교 모델 ${divergence.comparedModelCount}개)`
-      : `AI 맹점 지수: 해외 AI 그룹 vs 국내(네이버) AI 그룹 상위 5개 가중 Jaccard 비유사도 (비교 모델 ${divergence.comparedModelCount}개)`,
+      ? `AI 추천 차이: ${divergence.badgeText} (AI ${divergence.comparedModelCount}곳 비교).`
+      : `AI 추천 차이: 해외 AI와 네이버 AI의 상위 5개 추천 목록이 얼마나 다른지 비교했어요 (AI ${divergence.comparedModelCount}곳 기준).`,
     ...opportunity.formulaMeta.notes,
   ];
 

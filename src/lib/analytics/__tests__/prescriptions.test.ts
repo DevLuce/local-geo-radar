@@ -12,7 +12,8 @@ function makeDivergence(score: number): DivergenceResult {
     score,
     similarity: Number(((100 - score) / 100).toFixed(4)),
     level: score >= 70 ? "high" : score >= 40 ? "medium" : "low",
-    labelKo: score >= 70 ? "극심한 맹점" : score >= 40 ? "중간 격차" : "높은 합의",
+    labelKo:
+      score >= 70 ? "차이가 아주 큼" : score >= 40 ? "차이가 있음" : "추천이 비슷함",
     method: "group_weighted_jaccard",
     badgeText: null,
     globalTop5: [],

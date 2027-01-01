@@ -166,7 +166,7 @@ export function DiagnoseClient({ data, meta }: DiagnoseClientProps) {
               </span>
               {diagnosis.questionText ? (
                 <span>
-                  실측 질문{" "}
+                  실제 조사 질문{" "}
                   <strong className="font-semibold text-[#14161A]">
                     &ldquo;{diagnosis.questionText}&rdquo;
                   </strong>
@@ -174,11 +174,7 @@ export function DiagnoseClient({ data, meta }: DiagnoseClientProps) {
               ) : null}
               {diagnosis.windowFromWeek && diagnosis.windowToWeek ? (
                 <span className="font-data text-[#6C727E]">
-                  ({diagnosis.windowFromWeek} ~ {diagnosis.windowToWeek}
-                  {diagnosis.methodologyVersion
-                    ? ` · v${diagnosis.methodologyVersion}`
-                    : ""}
-                  )
+                  ({diagnosis.windowFromWeek} ~ {diagnosis.windowToWeek})
                 </span>
               ) : null}
             </div>
@@ -190,14 +186,14 @@ export function DiagnoseClient({ data, meta }: DiagnoseClientProps) {
               prefetch={false}
               className="inline-flex items-center gap-1.5 rounded-lg bg-[#14161A] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#2B3038]"
             >
-              <span>1페이지 A4 리포트</span>
+              <span>1페이지 인쇄 리포트</span>
             </Link>
             <button
               type="button"
               onClick={handleCopyLink}
               className="rounded-lg border border-[#D8D3C8] bg-white px-4 py-2 text-sm font-semibold text-[#14161A] transition-colors hover:bg-[#FAF8F4]"
             >
-              {copied ? "링크 복사됨" : "링크 복사"}
+              {copied ? "링크를 복사했어요" : "링크 복사"}
             </button>
           </div>
         </section>
@@ -216,7 +212,7 @@ export function DiagnoseClient({ data, meta }: DiagnoseClientProps) {
           {/* KPI 1: Divergence */}
           <div className="min-w-0 p-5">
             <div className="flex items-center justify-between gap-2">
-              <h2 className="text-xs font-bold text-[#4A505A]">AI 맹점 지수</h2>
+              <h2 className="text-xs font-bold text-[#4A505A]">AI 추천 차이</h2>
               <span
                 className={`rounded border px-2 py-0.5 text-[11px] font-bold ${divStyle.badgeClass}`}
               >
@@ -229,13 +225,15 @@ export function DiagnoseClient({ data, meta }: DiagnoseClientProps) {
                 /100
               </span>
             </p>
-            <p className="mt-1.5 text-xs text-[#6C727E]">
+            <p className="mt-1.5 text-xs leading-relaxed text-[#6C727E]">
               {diagnosis.divergence.badgeText ??
-                "해외 AI(4) vs 국내 네이버 AI(2) 상위 5개 추천 괴리"}
+                "해외 AI와 네이버 AI가 추천하는 곳이 얼마나 다른지 보여줘요. 점수가 높을수록 한쪽 AI만 챙기면 손해예요."}
             </p>
             <div className="mt-3.5 grid grid-cols-2 gap-3 border-t border-[#EFECE5] pt-3 text-xs">
               <div className="min-w-0">
-                <p className="text-[11px] font-bold text-[#244A70]">해외 AI 1위</p>
+                <p className="text-[11px] font-bold text-[#244A70]">
+                  ChatGPT·Gemini 등 1위
+                </p>
                 <p className="mt-0.5 truncate font-semibold text-[#14161A]">
                   {diagnosis.divergence.globalTop5[0]?.name ?? "-"}
                 </p>
@@ -255,7 +253,7 @@ export function DiagnoseClient({ data, meta }: DiagnoseClientProps) {
           <div className="min-w-0 p-5">
             <div className="flex items-center justify-between gap-2">
               <h2 className="text-xs font-bold text-[#4A505A]">
-                공략 기회 지수
+                공략 기회 점수
               </h2>
               <span
                 className={`rounded border px-2 py-0.5 font-data text-[11px] font-bold ${oppStyle.badgeClass}`}
@@ -269,18 +267,22 @@ export function DiagnoseClient({ data, meta }: DiagnoseClientProps) {
                 /100
               </span>
             </p>
+            <p className="mt-1.5 text-xs leading-relaxed text-[#6C727E]">
+              지금 도전했을 때 추천 순위에 오르기 얼마나 쉬운지 보여줘요. 등급이
+              높을수록 빈틈이 커요.
+            </p>
             <div className="mt-3.5 space-y-2 border-t border-[#EFECE5] pt-3 text-xs">
               {[
                 {
-                  label: "선두 경합도 (40%)",
+                  label: "1~2위 격차(역전 여지) 40%",
                   value: diagnosis.opportunity.components.ciOverlapScore,
                 },
                 {
-                  label: "모델 1위 분산도 (35%)",
+                  label: "AI별 1위 엇갈림 35%",
                   value: diagnosis.opportunity.components.volatilityScore,
                 },
                 {
-                  label: "비독점도 (25%)",
+                  label: "상위 쏠림이 적은 정도 25%",
                   value: diagnosis.opportunity.components.fragmentationScore,
                 },
               ].map((sub) => (
@@ -306,14 +308,17 @@ export function DiagnoseClient({ data, meta }: DiagnoseClientProps) {
           <div className="min-w-0 p-5">
             <div className="flex items-center justify-between gap-2">
               <h2 className="text-xs font-bold text-[#4A505A]">
-                핵심 인용 출처 TOP 3
+                AI가 가장 많이 참고한 곳 TOP 3
               </h2>
               <span className="font-data text-xs font-medium text-[#6C727E]">
                 총 {diagnosis.citations.totalCount}건
               </span>
             </div>
+            <p className="mt-1.5 text-xs leading-relaxed text-[#6C727E]">
+              AI가 이 동네를 추천할 때 주로 찾아본 채널이에요.
+            </p>
             {diagnosis.citations.topChannels.length > 0 ? (
-              <div className="mt-3.5 space-y-3">
+              <div className="mt-3 space-y-3">
                 {diagnosis.citations.topChannels.slice(0, 3).map((ch) => (
                   <div key={ch.channel} className="space-y-1">
                     <div className="flex items-center justify-between text-xs">
@@ -335,7 +340,7 @@ export function DiagnoseClient({ data, meta }: DiagnoseClientProps) {
               </div>
             ) : (
               <p className="mt-4 text-xs text-[#6C727E]">
-                이번 회차 응답에서 수집된 인용 출처가 없습니다.
+                이번 조사에서는 AI가 참고한 출처 링크가 집계되지 않았어요.
               </p>
             )}
           </div>
@@ -346,27 +351,27 @@ export function DiagnoseClient({ data, meta }: DiagnoseClientProps) {
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <h2 className="text-lg font-bold tracking-[-0.015em] text-[#14161A]">
-                해외 AI (4) vs 네이버 AI (2) 추천 매트릭스
+                AI 6곳은 어디를 추천할까?
               </h2>
               <p className="mt-0.5 text-xs text-[#6C727E]">
-                최근 4주 실측 집계 기준 상위 추천 업체와 각 AI 모델별 순위·언급
-                빈도입니다.{" "}
+                최근 4주 동안 해외 AI 4곳과 네이버 AI 2곳이 추천한 순서와
+                횟수예요.{" "}
                 <span className="font-medium text-[#4A505A] md:hidden">
-                  좌우로 밀어 6개 모델을 비교하세요.
+                  표를 좌우로 밀어 6개 AI를 비교해 보세요.
                 </span>
               </p>
             </div>
 
             <div className="w-full sm:w-72">
               <label htmlFor="brand-highlight-input" className="sr-only">
-                우리 상호명 하이라이트 검색
+                우리 가게 이름으로 순위 찾기
               </label>
               <input
                 id="brand-highlight-input"
                 type="search"
                 value={brandQuery}
                 onChange={(e) => setBrandQuery(e.target.value)}
-                placeholder="우리 상호명 하이라이트 검색..."
+                placeholder="우리 가게 이름으로 순위 찾기"
                 className="w-full rounded-lg border border-[#D8D3C8] bg-[#F7F5F0] px-3 py-2 text-sm text-[#14161A] placeholder:text-[#6C727E] focus:border-[#14161A] focus:bg-white focus:outline-none"
               />
             </div>
@@ -378,14 +383,14 @@ export function DiagnoseClient({ data, meta }: DiagnoseClientProps) {
               className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#EED3AC] bg-[#FDF6EC] px-4 py-3 text-sm text-[#7D490B]"
             >
               <p className="font-medium">
-                &ldquo;{brandQuery.trim()}&rdquo; 상위권 미노출 확인 → 아래 우선
-                GEO 처방전을 적용해 AI 인용 출처와 구조화 정보를 보강하세요.
+                &ldquo;{brandQuery.trim()}&rdquo;은 아직 상위 추천 목록에 없어요.
+                아래 맞춤 실행 처방부터 적용해 AI가 참고할 정보를 채워 보세요.
               </p>
               <a
                 href="#rx-prescriptions"
                 className="shrink-0 text-xs font-bold text-[#14161A] underline"
               >
-                처방전 바로 보기
+                맞춤 처방 보기
               </a>
             </div>
           ) : null}
@@ -404,14 +409,14 @@ export function DiagnoseClient({ data, meta }: DiagnoseClientProps) {
                     rowSpan={2}
                     className="hidden border-r border-[#E4E0D8] bg-[#F7F5F0] px-3 py-2.5 text-right font-bold text-[#14161A] sm:table-cell"
                   >
-                    종합 언급률
+                    전체 추천 비율
                   </th>
                   {globalSnapshots.length > 0 ? (
                     <th
                       colSpan={globalSnapshots.length}
                       className="border-r-2 border-[#C8C3B8] bg-[#F0F5FA] px-3 py-2 text-center font-bold text-[#1E3F62]"
                     >
-                      해외 AI 그룹 ({globalSnapshots.length})
+                      해외 AI ({globalSnapshots.length}곳)
                     </th>
                   ) : null}
                   {domesticSnapshots.length > 0 ? (
@@ -419,7 +424,7 @@ export function DiagnoseClient({ data, meta }: DiagnoseClientProps) {
                       colSpan={domesticSnapshots.length}
                       className="bg-[#EEF7F6] px-3 py-2 text-center font-bold text-[#0D5B54]"
                     >
-                      국내 네이버 AI 그룹 ({domesticSnapshots.length})
+                      네이버 AI ({domesticSnapshots.length}곳)
                     </th>
                   ) : null}
                 </tr>
@@ -554,11 +559,11 @@ export function DiagnoseClient({ data, meta }: DiagnoseClientProps) {
           <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
             <div>
               <h2 className="text-lg font-bold tracking-[-0.015em] text-[#14161A]">
-                결정론적 GEO 실행 처방전 ({diagnosis.prescriptions.length}건)
+                지금 바로 실행할 AI 노출 처방 ({diagnosis.prescriptions.length}건)
               </h2>
               <p className="mt-0.5 text-xs text-[#6C727E]">
-                외부 LLM 생성 없이 GenRank 실측 지표와 규칙 엔진으로 도출된
-                우선순위 실행 과제입니다.
+                이 상권의 실제 AI 추천과 참고 출처 데이터를 분석해 우선순위가 높은
+                순서대로 정리했어요.
               </p>
             </div>
             <Link
@@ -566,7 +571,7 @@ export function DiagnoseClient({ data, meta }: DiagnoseClientProps) {
               prefetch={false}
               className="text-xs font-semibold text-[#244A70] underline"
             >
-              A4 1장 체크리스트로 인쇄
+              A4 1장 체크리스트로 인쇄하기
             </Link>
           </div>
 
@@ -582,9 +587,9 @@ export function DiagnoseClient({ data, meta }: DiagnoseClientProps) {
                     <div className="flex items-center justify-between gap-2 border-b border-[#EFECE5] pb-2.5">
                       <div className="flex items-center gap-2">
                         <span
-                          className={`rounded border px-1.5 py-0.5 font-data text-[11px] font-bold ${pStyle.indexClass}`}
+                          className={`rounded border px-1.5 py-0.5 text-[11px] font-bold ${pStyle.indexClass}`}
                         >
-                          Rx 0{idx + 1}
+                          처방 {idx + 1}
                         </span>
                         <span
                           className={`rounded px-2 py-0.5 text-[11px] font-bold ${pStyle.badgeClass}`}
@@ -593,7 +598,7 @@ export function DiagnoseClient({ data, meta }: DiagnoseClientProps) {
                         </span>
                       </div>
                       <span className="font-data text-[11px] font-medium text-[#6C727E]">
-                        {rx.isFallback ? "보충 규칙" : rx.ruleId}
+                        {rx.isFallback ? "추가 제안" : `규칙 ${rx.ruleId}`}
                       </span>
                     </div>
 
@@ -630,7 +635,7 @@ export function DiagnoseClient({ data, meta }: DiagnoseClientProps) {
                   {rx.exampleQuestions.length > 0 ? (
                     <div className="mt-3.5 border-t border-[#EFECE5] pt-2.5">
                       <p className="text-[10px] font-semibold text-[#6C727E]">
-                        실측 공략 질문
+                        손님이 실제로 묻는 질문
                       </p>
                       <div className="mt-1 flex flex-wrap gap-1">
                         {rx.exampleQuestions.map((q) => (
@@ -656,14 +661,17 @@ export function DiagnoseClient({ data, meta }: DiagnoseClientProps) {
           <div className="border-b border-[#E4E0D8] p-5 sm:p-6">
             <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
               <h2 className="text-base font-bold text-[#14161A]">
-                AI 인용 출처 채널 분포
+                AI가 추천할 때 참고한 곳
               </h2>
               <p className="text-xs text-[#6C727E]">
-                6개 AI 모델 응답별 고유 도메인 기준 집계 (총{" "}
-                <span className="font-data font-semibold text-[#14161A]">
-                  {diagnosis.citations.totalCount}건
+                6개 AI 답변에서 참고한 사이트를 채널별로 정리했어요{" "}
+                <span className="whitespace-nowrap">
+                  (총{" "}
+                  <span className="font-data font-semibold text-[#14161A]">
+                    {diagnosis.citations.totalCount}건
+                  </span>
+                  )
                 </span>
-                )
               </p>
             </div>
 
@@ -698,7 +706,7 @@ export function DiagnoseClient({ data, meta }: DiagnoseClientProps) {
               </div>
             ) : (
               <p className="mt-3 text-xs text-[#6C727E]">
-                수집된 인용 도메인이 없습니다.
+                이번 조사에서는 참고 사이트 정보가 집계되지 않았어요.
               </p>
             )}
           </div>
@@ -707,12 +715,12 @@ export function DiagnoseClient({ data, meta }: DiagnoseClientProps) {
           <div className="p-5 sm:p-6">
             <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
               <h3 className="text-sm font-bold text-[#14161A]">
-                실제 AI 인용 페이지 목록 (상위 {diagnosis.topCitedUrls?.length ?? 0}
+                AI가 실제로 참고한 웹페이지 (상위 {diagnosis.topCitedUrls?.length ?? 0}
                 건)
               </h3>
               <p className="text-xs text-[#6C727E]">
-                위 채널 비중은 도메인 단위이며, 아래 목록은 실제 인용된 개별 URL
-                기준입니다.
+                위 비율은 사이트(도메인) 기준이고, 아래 목록은 실제 참고된
+                개별 페이지예요.
               </p>
             </div>
 
@@ -741,14 +749,14 @@ export function DiagnoseClient({ data, meta }: DiagnoseClientProps) {
                       </div>
                     </div>
                     <span className="shrink-0 font-data text-[11px] font-semibold text-[#4A505A]">
-                      {cited.count}모델
+                      AI {cited.count}곳
                     </span>
                   </li>
                 ))}
               </ul>
             ) : (
               <p className="mt-2 text-xs text-[#6C727E]">
-                인용 URL 데이터가 제공되지 않았습니다.
+                참고한 웹페이지 주소가 제공되지 않았어요.
               </p>
             )}
           </div>
@@ -758,7 +766,7 @@ export function DiagnoseClient({ data, meta }: DiagnoseClientProps) {
         <section className="grid divide-y divide-[#E4E0D8] overflow-hidden rounded-xl border border-[#E4E0D8] bg-white md:grid-cols-2 md:divide-x md:divide-y-0">
           <div className="min-w-0 p-5">
             <h3 className="text-sm font-bold text-[#14161A]">
-              {diagnosis.regionName ?? "이 지역"} 다른 실존 업종 진단
+              {diagnosis.regionName ?? "이 지역"}의 다른 업종도 보기
             </h3>
             {otherIndustriesInRegion.length > 0 ? (
               <div className="mt-3 flex flex-wrap gap-2">
@@ -775,7 +783,7 @@ export function DiagnoseClient({ data, meta }: DiagnoseClientProps) {
               </div>
             ) : (
               <p className="mt-2 text-xs text-[#6C727E]">
-                같은 지역의 다른 측정 업종 정보가 없습니다.
+                이 지역의 다른 업종 데이터가 아직 없어요.
               </p>
             )}
           </div>
@@ -783,16 +791,16 @@ export function DiagnoseClient({ data, meta }: DiagnoseClientProps) {
           <div className="min-w-0 p-5">
             <div className="flex items-center justify-between">
               <h3 className="text-sm font-bold text-[#14161A]">
-                적용 수식 및 폴백 안내
+                이 점수는 어떻게 계산했나요?
               </h3>
               <Link
                 href="/methodology"
                 className="text-xs font-semibold text-[#244A70] underline"
               >
-                전체 방법론
+                자세한 계산 공식 보기
               </Link>
             </div>
-            <ul className="mt-2.5 space-y-1 text-xs leading-relaxed text-[#4A505A]">
+            <ul className="mt-2.5 space-y-1.5 text-xs leading-relaxed text-[#4A505A]">
               {diagnosis.formulaNotes.map((note) => (
                 <li key={note}>· {note}</li>
               ))}

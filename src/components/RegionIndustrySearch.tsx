@@ -118,7 +118,7 @@ export function RegionIndustrySearch({
   return (
     <div className="relative w-full">
       <label htmlFor="region-industry-search" className="sr-only">
-        지역 및 업종 통합 검색
+        동네와 업종 검색
       </label>
       <div className="relative">
         <svg
@@ -165,7 +165,7 @@ export function RegionIndustrySearch({
               setOpen(false);
             }
           }}
-          placeholder="상권 검색 · 예: 강남 치과, 분당 피부과"
+          placeholder="동네와 업종 검색 (예: 강남 치과, 분당 피부과)"
           autoComplete="off"
           role="combobox"
           aria-expanded={open && query.trim().length > 0}
@@ -182,9 +182,9 @@ export function RegionIndustrySearch({
           className="absolute left-0 right-0 top-full z-40 mt-1.5 max-h-80 overflow-y-auto rounded-lg border border-[#D8D3C8] bg-white py-1 shadow-[0_10px_28px_-10px_rgba(20,22,26,0.18)]"
         >
           {suggestions.length === 0 ? (
-            <li className="px-3.5 py-3 text-xs text-[#6C727E]">
-              일치하는 측정 상권(75개 지역 × 91개 업종)이 없습니다. 지역명과 업종명을
-              띄어 써서 검색해 보세요.
+            <li className="px-3.5 py-3 text-xs leading-relaxed text-[#6C727E]">
+              찾는 지역이나 업종이 없어요. &ldquo;강남 치과&rdquo;처럼 동네와
+              업종을 띄어 써서 다시 검색해 보세요. (75개 지역 · 91개 업종 지원)
             </li>
           ) : (
             suggestions.map((item, idx) => (

@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   return {
     title: `${decodeURIComponent(categoryKey)} AI 상권 진단 | 동네AI처방`,
     description:
-      "GenRank API v2 기반 해외·네이버 AI 추천 매트릭스 및 결정론적 GEO 실행 처방전",
+      "해외 AI와 네이버 AI 추천 비교표, 참고 출처 분석, 바로 실행할 AI 노출 처방 안내",
   };
 }
 
@@ -40,7 +40,7 @@ export default async function DiagnosePage({ params }: PageProps) {
     const message =
       error instanceof GenRankApiError
         ? error.message
-        : "상권 진단 데이터를 불러오지 못했습니다.";
+        : "상권 진단 데이터를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.";
 
     return (
       <div className="flex min-h-screen flex-col bg-[#F7F5F0]">
@@ -49,8 +49,8 @@ export default async function DiagnosePage({ params }: PageProps) {
           <div className="w-full space-y-4 rounded-xl border border-[#D8D3C8] bg-white p-6">
             <h1 className="text-xl font-bold text-[#14161A]">
               {isNotFound
-                ? "요청하신 상권을 찾을 수 없습니다"
-                : "상권 진단을 표시할 수 없습니다"}
+                ? "찾으시는 상권 정보가 없어요"
+                : "상권 진단을 불러오지 못했어요"}
             </h1>
             <p className="text-sm leading-relaxed text-[#4A505A]">{message}</p>
             <div className="flex flex-wrap gap-3 pt-2">
@@ -64,7 +64,7 @@ export default async function DiagnosePage({ params }: PageProps) {
                 href="/methodology"
                 className="rounded-lg border border-[#D8D3C8] bg-white px-4 py-2 text-sm font-semibold text-[#14161A] hover:bg-[#F7F5F0]"
               >
-                산출 근거 보기
+                계산 방법 보기
               </Link>
             </div>
           </div>

@@ -189,12 +189,12 @@ export function classifyDivergenceLevel(score: number): {
   labelKo: string;
 } {
   if (score >= 70) {
-    return { level: "high", labelKo: "극심한 맹점" };
+    return { level: "high", labelKo: "차이가 아주 큼" };
   }
   if (score >= 40) {
-    return { level: "medium", labelKo: "중간 격차" };
+    return { level: "medium", labelKo: "차이가 있음" };
   }
-  return { level: "low", labelKo: "높은 합의" };
+  return { level: "low", labelKo: "추천이 비슷함" };
 }
 
 export interface CalculateDivergenceInput {
@@ -280,7 +280,7 @@ export function calculateDivergence(
       level,
       labelKo,
       method: "pairwise_model_fallback",
-      badgeText: "전체 AI 모델 간 편차 기준",
+      badgeText: "전체 AI 모델 간 비교 기준",
       globalTop5,
       domesticTop5,
       comparedModelCount: snapshots.length,
@@ -294,7 +294,7 @@ export function calculateDivergence(
     level,
     labelKo,
     method: "insufficient_models",
-    badgeText: "단일 모델 데이터(비교 불가)",
+    badgeText: "AI 1곳 데이터만 있어 비교할 수 없어요",
     globalTop5,
     domesticTop5,
     comparedModelCount: snapshots.length,

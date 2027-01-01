@@ -53,10 +53,10 @@ export function SiteHeader({
           {weekStart ? (
             <span className="hidden items-center gap-1.5 border-l border-[#E4E0D8] pl-3.5 text-xs text-[#4A505A] md:inline-flex">
               <span className="h-1.5 w-1.5 rounded-full bg-[#0F6E66]" />
-              <span>주간 회차</span>
               <span className="font-data font-semibold text-[#14161A]">
                 {weekStart}
               </span>
+              <span>기준</span>
             </span>
           ) : null}
         </div>
@@ -79,7 +79,7 @@ export function SiteHeader({
                 : "text-[#4A505A] hover:bg-[#F1EFE9] hover:text-[#14161A]"
             }`}
           >
-            맹점 지도
+            AI 추천 지도
           </Link>
           <Link
             href="/methodology"
@@ -89,7 +89,7 @@ export function SiteHeader({
                 : "text-[#4A505A] hover:bg-[#F1EFE9] hover:text-[#14161A]"
             }`}
           >
-            산출 근거
+            계산 방법
           </Link>
         </nav>
       </div>

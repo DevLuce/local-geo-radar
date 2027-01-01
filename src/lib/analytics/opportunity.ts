@@ -275,20 +275,24 @@ export function calculateOpportunity(
 
   const notes: string[] = [];
   if (ciResult.method === "ci95_overlap") {
-    notes.push("선두 경합도: 95% 신뢰구간 겹침 비율 기준(가중치 40%)");
+    notes.push("1~2위 격차(40%): 1위와 2~3위의 추천 범위가 얼마나 겹치는지 반영했어요.");
   } else {
     notes.push(
-      "선두 경합도: 95% 신뢰구간 미제공 폴백 수식 clamp(100 - (rate1 - rate2) * 3, 0, 100) 적용(가중치 40%)",
+      "1~2위 격차(40%): 1위와 2위의 추천 비율 차이를 기준으로 역전 여지를 계산했어요.",
     );
   }
 
   if (volatilityResult.method === "rank_delta_and_dispersion") {
-    notes.push("변동·분산도: 전주 대비 순위 변동 절대값 + AI 모델별 1위 분산도 결합(가중치 35%)");
+    notes.push("AI별 1위 엇갈림(35%): 지난주 대비 순위 변동과 AI마다 다른 1위를 함께 반영했어요.");
   } else {
-    notes.push("변동·분산도: 전주 대비 델타 미제공으로 AI 모델별 1위 분산도 단독 기준 적용(가중치 35%)");
+    notes.push(
+      "AI별 1위 엇갈림(35%): 지난주 순위 변동 데이터가 없어 6개 AI가 서로 다른 곳을 1위로 뽑은 정도만 반영했어요.",
+    );
   }
 
-  notes.push("비독점도: 상위 3개 점유율 기반 clamp((1 - top3Share) * 120, 0, 100) 적용(가중치 25%)");
+  notes.push(
+    "상위 쏠림이 적은 정도(25%): 상위 3곳에 추천이 덜 몰릴수록 새로 진입할 여지가 크다고 계산했어요.",
+  );
 
   return {
     score: weightedScore,

@@ -96,11 +96,13 @@ export function KoreaLocalMap({
       <div className="grid items-stretch gap-3 lg:grid-cols-[minmax(0,1.02fr)_minmax(0,1.08fr)]">
         {/* National South Korea Official Administrative Map (KOSTAT WGS84) */}
         <div className="flex flex-col rounded-xl border border-[#E4E0D8] bg-[#EDF2F6] p-3">
-          <div className="mb-1.5 flex items-center justify-between text-[11px]">
-            <span className="font-semibold text-[#14161A]">
-              전국 17개 시·도 행정구역 지도
+          <div className="mb-1.5 flex items-center justify-between gap-2 text-[11px]">
+            <span className="whitespace-nowrap font-semibold text-[#14161A]">
+              전국 17개 시·도 지도
             </span>
-            <span className="text-[#4A505A]">핀 클릭 시 요약표 갱신</span>
+            <span className="whitespace-nowrap text-[#4A505A]">
+              지역 클릭 시 요약 갱신
+            </span>
           </div>
 
           <svg
@@ -219,8 +221,8 @@ export function KoreaLocalMap({
                   tabIndex={0}
                   aria-label={`${item.regionName} ${item.industryName} ${
                     metricMode === "divergence"
-                      ? "AI 맹점 지수"
-                      : "공략 기회 지수"
+                      ? "AI 추천 차이"
+                      : "공략 기회 점수"
                   } ${value}점`}
                   aria-pressed={isSelected}
                   onClick={() => onSelect(item.diagnosisKey)}
@@ -309,12 +311,12 @@ export function KoreaLocalMap({
 
         {/* Seoul 25-Gu + Gyeonggi/Incheon + Real Han River Zoomed Map */}
         <div className="flex flex-col rounded-xl border border-[#E4E0D8] bg-[#EDF2F6] p-3">
-          <div className="mb-1.5 flex items-center justify-between text-[11px]">
-            <span className="font-semibold text-[#14161A]">
-              서울 25구 · 수도권 확대 지도
+          <div className="mb-1.5 flex items-center justify-between gap-2 text-[11px]">
+            <span className="whitespace-nowrap font-semibold text-[#14161A]">
+              서울 25구 · 수도권 지도
             </span>
-            <span className="font-data text-[#4A505A]">
-              {capitalItems.length}개 상권 · 한강·시군구 경계
+            <span className="whitespace-nowrap font-data text-[#4A505A]">
+              {capitalItems.length}개 상권 · 한강 경계
             </span>
           </div>
 
@@ -558,28 +560,28 @@ export function KoreaLocalMap({
         {metricMode === "divergence" ? (
           <>
             <span className="font-semibold text-[#14161A]">
-              AI 맹점 지수 (행정구역 경계: 통계청 KOSTAT)
+              AI 추천 차이 (행정구역 경계: 통계청 KOSTAT)
             </span>
             <div className="flex flex-wrap items-center gap-3 font-data">
               <span className="inline-flex items-center gap-1.5">
                 <span className="h-2.5 w-2.5 rounded-full bg-[#8F1D18]" />
-                95+ 최극심
+                95+ 매우 큼
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <span className="h-2.5 w-2.5 rounded-full bg-[#C4342D]" />
-                82~94 극심
+                82~94 아주 큼
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <span className="h-2.5 w-2.5 rounded-full bg-[#DC6346]" />
-                70~81 높음
+                70~81 큼
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <span className="h-2.5 w-2.5 rounded-full bg-[#C77B18]" />
-                40~69 중간
+                40~69 보통
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <span className="h-2.5 w-2.5 rounded-full bg-[#0F6E66]" />
-                0~39 합의
+                0~39 비슷
               </span>
             </div>
           </>
@@ -591,19 +593,19 @@ export function KoreaLocalMap({
             <div className="flex flex-wrap items-center gap-3 font-data">
               <span className="inline-flex items-center gap-1.5">
                 <span className="h-2.5 w-2.5 rounded-full bg-[#0F6E66]" />
-                S (80+)
+                S (80+ 매우 쉬움)
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <span className="h-2.5 w-2.5 rounded-full bg-[#244A70]" />
-                A (60~79)
+                A (60~79 좋음)
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <span className="h-2.5 w-2.5 rounded-full bg-[#C77B18]" />
-                B (40~59)
+                B (40~59 보통)
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <span className="h-2.5 w-2.5 rounded-full bg-[#6C727E]" />
-                C (&lt;40)
+                C (&lt;40 치열함)
               </span>
             </div>
           </>

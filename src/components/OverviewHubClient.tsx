@@ -134,7 +134,7 @@ export function OverviewHubClient({
       };
       if (!res.ok) {
         setFetchError(
-          data.error ?? "업종 데이터를 불러오는 중 오류가 발생했습니다.",
+          data.error ?? "업종 데이터를 불러오지 못했어요. 잠시 후 다시 선택해 주세요.",
         );
         return;
       }
@@ -142,7 +142,7 @@ export function OverviewHubClient({
       setOverview(data);
       setSelectedKey(data.items[0]?.diagnosisKey ?? null);
     } catch {
-      setFetchError("네트워크 오류로 업종 데이터를 불러오지 못했습니다.");
+      setFetchError("인터넷 연결이 불안정해 업종 데이터를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.");
     } finally {
       setLoadingIndustry(null);
     }
@@ -170,12 +170,12 @@ export function OverviewHubClient({
           <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
             <div className="space-y-1.5">
               <h1 className="text-2xl font-bold tracking-[-0.025em] text-[#14161A] sm:text-[30px] sm:leading-tight">
-                우리 동네, 해외 AI와 네이버 AI는 다르게 추천합니다
+                우리 동네, 해외 AI와 네이버 AI가 추천하는 곳이 다릅니다
               </h1>
               <p className="max-w-2xl text-sm leading-relaxed text-[#4A505A]">
-                ChatGPT·Claude·Gemini·Google AI 개요와 네이버 AI 브리핑·AI탭의
-                지역 추천 격차를 지도에서 비교하고, 인용 출처에 기반한 GEO 처방전을
-                바로 확인하세요.
+                ChatGPT·Gemini 같은 해외 AI와 네이버 AI가 우리 동네에서 어디를
+                추천하는지 지도에서 비교하고, 우리 가게가 먼저 추천받으려면
+                무엇을 해야 하는지 바로 확인해 보세요.
               </p>
             </div>
 
@@ -189,17 +189,17 @@ export function OverviewHubClient({
                 <strong className="font-semibold text-[#14161A]">
                   {meta.totalRegionalPairs.toLocaleString("ko-KR")}
                 </strong>
-                개 측정 상권
+                개 상권
               </span>
-              <span className="text-[#C8C3B8]" aria-hidden="true">
+              <span className="hidden text-[#C8C3B8] sm:inline" aria-hidden="true">
                 |
               </span>
               <span className="font-data">
-                주요 분석 상권{" "}
+                주요{" "}
                 <strong className="font-semibold text-[#14161A]">
-                  {overview.sampleSize}곳
+                  {overview.sampleSize}개
                 </strong>{" "}
-                / 전체 측정 {overview.totalAvailableRegions}곳
+                상권 비교 (전체 {overview.totalAvailableRegions}개 지역 중)
               </span>
             </div>
           </div>
@@ -268,11 +268,11 @@ export function OverviewHubClient({
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 className="text-base font-bold tracking-[-0.015em] text-[#14161A]">
-                  {overview.industry.nameKo} 로컬 AI 지도
+                  {overview.industry.nameKo} AI 추천 지도
                 </h2>
                 <p className="mt-0.5 text-xs text-[#6C727E] tabular-nums">
-                  주요 분석 상권 {overview.sampleSize}곳 기준 · 전체 측정{" "}
-                  {overview.totalAvailableRegions}곳
+                  주요 {overview.sampleSize}개 상권 비교 (전체{" "}
+                  {overview.totalAvailableRegions}개 지역 중)
                 </p>
               </div>
 
@@ -291,7 +291,7 @@ export function OverviewHubClient({
                         : "text-[#4A505A] hover:text-[#14161A]"
                     }`}
                   >
-                    AI 맹점 지수
+                    AI 추천 차이
                   </button>
                   <button
                     type="button"
@@ -302,7 +302,7 @@ export function OverviewHubClient({
                         : "text-[#4A505A] hover:text-[#14161A]"
                     }`}
                   >
-                    공략 기회 지수
+                    공략 기회 점수
                   </button>
                 </div>
 
@@ -355,7 +355,7 @@ export function OverviewHubClient({
                   <thead className="bg-[#F7F5F0] text-left text-xs font-semibold text-[#4A505A]">
                     <tr>
                       <th className="px-3 py-2.5">상권</th>
-                      <th className="px-3 py-2.5 text-right">AI 맹점</th>
+                      <th className="px-3 py-2.5 text-right">AI 추천 차이</th>
                       <th className="px-3 py-2.5 text-right">공략 기회</th>
                       <th className="px-3 py-2.5">해외 AI 1위</th>
                       <th className="px-3 py-2.5">네이버 AI 1위</th>
@@ -420,23 +420,23 @@ export function OverviewHubClient({
                       {selectedItem.regionName} · {selectedItem.industryName}
                     </h2>
                     <p className="mt-1 text-xs text-[#6C727E]">
-                      {selectedItem.macroRegionLabelKo} 권역 · AI 추천 업체{" "}
+                      {selectedItem.macroRegionLabelKo} 권역 · AI가 언급한 곳{" "}
                       <span className="font-data font-semibold text-[#14161A]">
                         {selectedItem.totalEntities}곳
                       </span>
                     </p>
                   </div>
-                  <span className="shrink-0 rounded bg-[#F1EFE9] px-2 py-1 font-data text-[11px] font-semibold text-[#4A505A]">
-                    Rx 요약
+                  <span className="shrink-0 rounded bg-[#F1EFE9] px-2 py-1 text-[11px] font-semibold text-[#4A505A]">
+                    선택 상권 한눈에 보기
                   </span>
                 </div>
 
                 {/* Locked-Baseline 2-Column KPI Ledger */}
                 <div className="grid grid-cols-2 divide-x divide-[#EFECE5]">
-                  <div className="min-w-0 px-5 py-4">
-                    <div className="flex items-center justify-between gap-1.5">
+                  <div className="min-w-0 px-4 py-4 sm:px-5">
+                    <div className="flex flex-col items-start gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-1.5">
                       <span className="whitespace-nowrap text-xs font-semibold text-[#4A505A]">
-                        AI 맹점 지수
+                        AI 추천 차이
                       </span>
                       <span
                         className={`shrink-0 whitespace-nowrap rounded border px-1.5 py-0.5 text-[10px] font-bold ${
@@ -453,12 +453,15 @@ export function OverviewHubClient({
                         /100
                       </span>
                     </p>
+                    <p className="mt-1.5 text-[11px] leading-snug text-[#6C727E]">
+                      점수가 높을수록 해외 AI와 네이버 AI의 추천이 달라요.
+                    </p>
                   </div>
 
-                  <div className="min-w-0 px-5 py-4">
-                    <div className="flex items-center justify-between gap-1.5">
+                  <div className="min-w-0 px-4 py-4 sm:px-5">
+                    <div className="flex flex-col items-start gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-1.5">
                       <span className="whitespace-nowrap text-xs font-semibold text-[#4A505A]">
-                        공략 기회 지수
+                        공략 기회 점수
                       </span>
                       <span
                         className={`shrink-0 whitespace-nowrap rounded border px-1.5 py-0.5 text-[10px] font-bold ${
@@ -475,6 +478,9 @@ export function OverviewHubClient({
                         /100
                       </span>
                     </p>
+                    <p className="mt-1.5 text-[11px] leading-snug text-[#6C727E]">
+                      등급이 높을수록 지금 추천 순위에 오르기 쉬워요.
+                    </p>
                   </div>
                 </div>
 
@@ -482,43 +488,43 @@ export function OverviewHubClient({
                 <div className="px-5 py-4">
                   <div className="mb-2.5 flex items-center justify-between text-xs">
                     <span className="font-semibold text-[#14161A]">
-                      해외 AI vs 네이버 AI 1위 추천 충돌
+                      해외 AI vs 네이버 AI 1위 비교
                     </span>
                     {selectedItem.globalLeader &&
                     selectedItem.domesticLeader &&
                     selectedItem.globalLeader !== selectedItem.domesticLeader ? (
                       <span className="font-semibold text-[#A82721]">
-                        1위 불일치
+                        서로 다른 곳 추천
                       </span>
                     ) : (
                       <span className="font-semibold text-[#0F6E66]">
-                        1위 일치
+                        같은 곳 추천
                       </span>
                     )}
                   </div>
 
                   <div className="relative grid grid-cols-2 overflow-hidden rounded-lg border border-[#E4E0D8]">
                     <div className="min-w-0 bg-[#F4F8FB] p-3 pr-4">
-                      <p className="text-[11px] font-bold text-[#244A70]">
-                        해외 AI 1위
+                      <p className="whitespace-nowrap text-[11px] font-bold text-[#244A70]">
+                        ChatGPT·Gemini 등 1위
                       </p>
-                      <p className="mt-1 line-clamp-2 text-sm font-bold leading-snug text-[#14161A]">
+                      <p className="mt-1 line-clamp-2 text-[13px] font-bold leading-snug text-[#14161A] sm:text-sm">
                         {selectedItem.globalLeader ?? "데이터 없음"}
                       </p>
                       <p className="mt-1 text-[11px] text-[#4A505A]">
-                        GPT · Claude · Gemini · Google
+                        해외 AI 4곳 기준
                       </p>
                     </div>
 
                     <div className="min-w-0 border-l border-[#E4E0D8] bg-[#F2FAF9] p-3 pl-4">
-                      <p className="text-[11px] font-bold text-[#0F6E66]">
+                      <p className="whitespace-nowrap text-[11px] font-bold text-[#0F6E66]">
                         네이버 AI 1위
                       </p>
-                      <p className="mt-1 line-clamp-2 text-sm font-bold leading-snug text-[#14161A]">
+                      <p className="mt-1 line-clamp-2 text-[13px] font-bold leading-snug text-[#14161A] sm:text-sm">
                         {selectedItem.domesticLeader ?? "데이터 없음"}
                       </p>
                       <p className="mt-1 text-[11px] text-[#4A505A]">
-                        네이버 AI 브리핑 · AI탭
+                        네이버 브리핑·AI탭
                       </p>
                     </div>
 
@@ -535,10 +541,10 @@ export function OverviewHubClient({
                 <div className="px-5 py-4">
                   <div className="flex items-center justify-between text-xs">
                     <span className="font-semibold text-[#4A505A]">
-                      최다 인용 출처 채널
+                      AI가 가장 많이 참고한 곳
                     </span>
                     <span className="font-semibold text-[#14161A]">
-                      {selectedItem.topCitationChannelLabelKo ?? "집계 없음"}{" "}
+                      {selectedItem.topCitationChannelLabelKo ?? "참고 출처 없음"}{" "}
                       {selectedItem.topCitationSharePct > 0 ? (
                         <span className="font-data font-bold text-[#244A70]">
                           {selectedItem.topCitationSharePct.toFixed(1)}%
@@ -564,7 +570,7 @@ export function OverviewHubClient({
                       prefetch={false}
                       className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-[#14161A] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#2B3038]"
                     >
-                      <span>상세 진단 &amp; GEO 처방전</span>
+                      <span>상세 진단과 처방 보기</span>
                       <svg
                         viewBox="0 0 16 16"
                         fill="none"
@@ -592,7 +598,7 @@ export function OverviewHubClient({
                   {otherIndustriesInSelectedRegion.length > 0 ? (
                     <div className="pt-1">
                       <p className="mb-2 text-xs font-semibold text-[#6C727E]">
-                        {selectedItem.shortRegionName} 다른 실존 업종
+                        {selectedItem.shortRegionName}의 다른 업종도 보기
                       </p>
                       <div className="flex flex-wrap gap-1.5">
                         {otherIndustriesInSelectedRegion.map((other) => (
@@ -612,7 +618,7 @@ export function OverviewHubClient({
               </div>
             ) : (
               <div className="flex h-64 items-center justify-center text-sm text-[#6C727E]">
-                표시할 상권 데이터가 없습니다.
+                보여드릴 상권 데이터가 아직 없어요.
               </div>
             )}
           </aside>
@@ -622,11 +628,11 @@ export function OverviewHubClient({
         <section className="space-y-3">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h2 className="text-base font-bold tracking-[-0.015em] text-[#14161A]">
-              {overview.industry.nameKo} 주요 분석 상권 TOP 5
+              {overview.industry.nameKo} 주목할 상권 TOP 5
             </h2>
             <p className="font-data text-xs text-[#6C727E]">
-              주요 분석 상권 {overview.sampleSize}곳 기준 · 전체 측정{" "}
-              {overview.totalAvailableRegions}곳
+              주요 {overview.sampleSize}개 상권 비교 (전체{" "}
+              {overview.totalAvailableRegions}개 지역 중)
             </p>
           </div>
 
@@ -635,9 +641,9 @@ export function OverviewHubClient({
             <div className="min-w-0 p-5">
               <div className="mb-3 flex items-center justify-between border-b border-[#EFECE5] pb-2.5">
                 <h3 className="text-sm font-bold text-[#14161A]">
-                  해외·네이버 AI 맹점 TOP 5
+                  해외·네이버 AI 추천이 가장 다른 곳 TOP 5
                 </h3>
-                <span className="text-xs text-[#6C727E]">추천 격차 큰 순</span>
+                <span className="text-xs text-[#6C727E]">차이가 큰 순</span>
               </div>
               <ol className="divide-y divide-[#F1EFE9]">
                 {overview.topDivergence.map((item, idx) => {
@@ -679,9 +685,9 @@ export function OverviewHubClient({
             <div className="min-w-0 p-5">
               <div className="mb-3 flex items-center justify-between border-b border-[#EFECE5] pb-2.5">
                 <h3 className="text-sm font-bold text-[#14161A]">
-                  지금 공략할 빈틈 상권 TOP 5
+                  지금 도전해 볼 만한 빈틈 상권 TOP 5
                 </h3>
-                <span className="text-xs text-[#6C727E]">선두 미고착 순</span>
+                <span className="text-xs text-[#6C727E]">기회 점수 높은 순</span>
               </div>
               <ol className="divide-y divide-[#F1EFE9]">
                 {overview.topOpportunity.map((item, idx) => {
@@ -702,8 +708,8 @@ export function OverviewHubClient({
                               {item.regionName} · {item.industryName}
                             </p>
                             <p className="truncate text-xs text-[#6C727E]">
-                              최다 인용:{" "}
-                              {item.topCitationChannelLabelKo ?? "집계 없음"}{" "}
+                              가장 많이 참고한 곳:{" "}
+                              {item.topCitationChannelLabelKo ?? "참고 출처 없음"}{" "}
                               {item.topCitationSharePct > 0
                                 ? `${item.topCitationSharePct.toFixed(1)}%`
                                 : ""}

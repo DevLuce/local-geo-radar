@@ -236,13 +236,13 @@ export async function fetchWithCacheAndGuard<T>(params: {
         cacheStatus: "quota_guarded",
         quota: getQuotaSnapshot(),
         notice:
-          "API 일일 호출 안전선에 도달해 최근 캐시된 데이터를 우선 표시합니다.",
+          "오늘 데이터 조회 안전선에 도달해 먼저 불러온 저장 데이터를 보여드리고 있어요.",
       };
     }
 
     throw new GenRankApiError({
       message:
-        "현재 GenRank API 잔여 호출량이 안전선 미만입니다. 이미 캐시된 주요 상권을 먼저 탐색하거나 잠시 후 다시 시도해 주세요.",
+        "오늘 데이터 조회 안전선에 도달해 새 상권을 바로 불러올 수 없어요. 이미 열린 주요 상권을 먼저 보거나 잠시 후 다시 시도해 주세요.",
       status: 429,
       code: "QUOTA_GUARDED",
       quota: getQuotaSnapshot(),
@@ -276,7 +276,7 @@ export async function fetchWithCacheAndGuard<T>(params: {
 
     if (res.data === null) {
       throw new GenRankApiError({
-        message: "GenRank API 응답 본문이 비어 있습니다.",
+        message: "데이터 서버에서 빈 응답이 왔어요. 잠시 후 다시 시도해 주세요.",
         status: 502,
         code: "EMPTY_RESPONSE",
         quota,
@@ -296,7 +296,7 @@ export async function fetchWithCacheAndGuard<T>(params: {
       cacheStatus: res.staleAt ? "stale_fallback" : "live",
       quota,
       notice: res.staleAt
-        ? `GenRank API가 일시 지연되어 최근 계산 결과(${res.staleAt})를 반환했습니다.`
+        ? `데이터 서버가 잠시 느려져 최근 저장된 결과(${res.staleAt})를 먼저 보여드려요.`
         : null,
     };
   } catch (error) {
@@ -315,8 +315,8 @@ export async function fetchWithCacheAndGuard<T>(params: {
         quota: getQuotaSnapshot(),
         notice:
           error.status === 429
-            ? "GenRank API 호출 한도에 도달해 최근 캐시된 데이터를 표시합니다."
-            : "GenRank API 응답이 지연되어 최근 캐시된 데이터를 표시합니다.",
+            ? "오늘 데이터 조회 한도에 도달해 먼저 불러온 저장 데이터를 보여드려요."
+            : "데이터 서버 응답이 잠시 지연되어 먼저 불러온 저장 데이터를 보여드려요.",
       };
     }
 

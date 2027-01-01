@@ -265,7 +265,7 @@ describe("GenRank regional adapter", () => {
 
     expect(result.rankings.length).toBeGreaterThan(0);
     expect(result.divergence.method).toBe("pairwise_model_fallback");
-    expect(result.divergence.badgeText).toBe("전체 AI 모델 간 편차 기준");
+    expect(result.divergence.badgeText).toBe("전체 AI 모델 간 비교 기준");
     expect(result.prescriptions.length).toBeGreaterThanOrEqual(3);
   });
 
