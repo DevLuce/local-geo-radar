@@ -18,14 +18,16 @@ const HEADER_NAMES_TO_INSPECT = [
   "retry-after",
 ] as const;
 
+const CI_EXACT_KEYS = new Set(["ci", "ci95", "ci_95"]);
+
 const CI_KEY_PATTERNS = [
-  "ci",
   "ci95",
   "ci_95",
   "ci_low",
   "ci_high",
   "ci_lower",
   "ci_upper",
+  "confidence_interval",
   "confidence",
   "margin_of_error",
   "lower_bound",
@@ -129,7 +131,10 @@ function collectMatchingKeys(
     for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
       const lower = k.toLowerCase();
       const fullPath = prefix ? `${prefix}.${k}` : k;
-      if (patterns.some((p) => lower === p || lower.includes(p))) {
+      if (
+        CI_EXACT_KEYS.has(lower) ||
+        patterns.some((p) => lower === p || lower.includes(p))
+      ) {
         found.add(fullPath);
       }
       collectMatchingKeys(v, patterns, depth + 1, fullPath, found);
