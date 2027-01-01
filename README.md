@@ -4,7 +4,7 @@
 
 **GenRank.com API v2** 실측 데이터를 바탕으로 전국 75개 지역 로컬 상권의 **해외 AI vs 네이버 AI 추천 차이(AI 맹점 지수)**, **공략 기회 점수**, **맞춤 AI 노출 실행 전략(규칙 기반 GEO)**, **1페이지 A4 진단 리포트**를 제공하는 웹 서비스입니다.
 
-> **Source: GenRank.com** — AI 추천 차이(맹점 지수), 공략 기회 점수, 맞춤 실행 전략은 GenRank API v2 실측 데이터를 바탕으로 AI상권레이더(DevLuce)가 자체 계산한 파생 지표입니다.
+> **출처: GenRank.com** (`Source: GenRank.com`) — AI 추천 차이(맹점 지수), 공략 기회 점수, 맞춤 실행 전략은 GenRank API v2 실측 데이터를 바탕으로 AI상권레이더(DevLuce)가 자체 계산한 파생 지표입니다.
 
 ---
 

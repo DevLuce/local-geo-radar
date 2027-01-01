@@ -6,9 +6,9 @@ export function SiteFooter() {
       <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-7 text-xs text-[#6B7684] sm:flex-row sm:items-center sm:justify-between sm:px-6">
         <div className="space-y-1">
           <p className="font-semibold text-[#191F28]">
-            Source: GenRank.com{" "}
+            출처: GenRank.com{" "}
             <span className="font-normal text-[#6B7684]">
-              · AI 추천 데이터 실시간 연동
+              (Source: GenRank.com · AI 추천 데이터 실시간 연동)
             </span>
           </p>
           <p className="max-w-3xl leading-relaxed text-[#6B7684]">

@@ -444,9 +444,9 @@ export function ReportClient({
         {/* Crisp 1-Line Editorial Print Footer */}
         <footer className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#191F28] pt-2.5 text-[10px] text-[#4E5968]">
           <p className="font-semibold text-[#191F28]">
-            Source: GenRank.com{" "}
+            출처: GenRank.com{" "}
             <span className="font-normal text-[#4E5968]">
-              · AI 추천 차이(맹점 지수)·공략 기회 점수·실행 전략은
+              (Source: GenRank.com) · AI 추천 차이·공략 기회 점수·실행 전략은
               AI상권레이더(DevLuce) 자체 계산 지표
             </span>
           </p>
