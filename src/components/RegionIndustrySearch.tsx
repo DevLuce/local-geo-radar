@@ -53,9 +53,8 @@ export function RegionIndustrySearch({
     const results: SearchCandidate[] = [];
 
     for (const region of regions) {
-      const regionSearch = `${region.nameKo} ${region.shortNameKo} ${region.slug} ${region.macroRegionLabelKo}`.toLowerCase();
-
-      // Quick region match check when 1 token or multiple tokens
+      const regionSearch =
+        `${region.nameKo} ${region.shortNameKo} ${region.slug} ${region.macroRegionLabelKo}`.toLowerCase();
       const matchedRegionTokens = tokens.filter((t) => regionSearch.includes(t));
 
       for (const leafKey of region.availableLeaves) {
@@ -122,6 +121,17 @@ export function RegionIndustrySearch({
         지역 및 업종 통합 검색
       </label>
       <div className="relative">
+        <svg
+          viewBox="0 0 20 20"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.75"
+          className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6C727E]"
+          aria-hidden="true"
+        >
+          <circle cx="8.75" cy="8.75" r="5.5" />
+          <path d="m13 13 3.5 3.5" strokeLinecap="round" />
+        </svg>
         <input
           id="region-industry-search"
           type="search"
@@ -133,7 +143,6 @@ export function RegionIndustrySearch({
           }}
           onFocus={() => setOpen(true)}
           onBlur={() => {
-            // Allow option click before closing
             setTimeout(() => setOpen(false), 160);
           }}
           onKeyDown={(e) => {
@@ -156,36 +165,34 @@ export function RegionIndustrySearch({
               setOpen(false);
             }
           }}
-          placeholder="지역·업종 검색 (예: 강남 치과, 분당 피부과)"
+          placeholder="상권 검색 · 예: 강남 치과, 분당 피부과"
           autoComplete="off"
           role="combobox"
           aria-expanded={open && query.trim().length > 0}
           aria-controls="region-industry-search-listbox"
           aria-autocomplete="list"
-          className="w-full rounded-lg border border-slate-300 bg-slate-50 px-3.5 py-2 pr-12 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-slate-900/10"
+          className="w-full rounded-lg border border-[#D8D3C8] bg-[#F7F5F0] py-2 pl-9 pr-3 text-sm text-[#14161A] placeholder:text-[#6C727E] transition-colors focus:border-[#14161A] focus:bg-white focus:outline-none"
         />
-        <span
-          className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400"
-          aria-hidden="true"
-        >
-          검색
-        </span>
       </div>
 
       {open && query.trim().length > 0 ? (
         <ul
           id="region-industry-search-listbox"
           role="listbox"
-          className="absolute left-0 right-0 top-full z-40 mt-1.5 max-h-80 overflow-y-auto rounded-lg border border-slate-200 bg-white py-1 shadow-lg"
+          className="absolute left-0 right-0 top-full z-40 mt-1.5 max-h-80 overflow-y-auto rounded-lg border border-[#D8D3C8] bg-white py-1 shadow-[0_10px_28px_-10px_rgba(20,22,26,0.18)]"
         >
           {suggestions.length === 0 ? (
-            <li className="px-3.5 py-3 text-xs text-slate-500">
+            <li className="px-3.5 py-3 text-xs text-[#6C727E]">
               일치하는 측정 상권(75개 지역 × 91개 업종)이 없습니다. 지역명과 업종명을
               띄어 써서 검색해 보세요.
             </li>
           ) : (
             suggestions.map((item, idx) => (
-              <li key={item.diagnosisKey} role="option" aria-selected={idx === activeIndex}>
+              <li
+                key={item.diagnosisKey}
+                role="option"
+                aria-selected={idx === activeIndex}
+              >
                 <button
                   type="button"
                   onMouseDown={(e) => {
@@ -195,15 +202,15 @@ export function RegionIndustrySearch({
                   onMouseEnter={() => setActiveIndex(idx)}
                   className={`flex w-full items-center justify-between px-3.5 py-2 text-left text-sm transition-colors ${
                     idx === activeIndex
-                      ? "bg-slate-900 text-white"
-                      : "text-slate-800 hover:bg-slate-50"
+                      ? "bg-[#14161A] text-white"
+                      : "text-[#14161A] hover:bg-[#F7F5F0]"
                   }`}
                 >
                   <span className="font-medium">
                     {item.regionName}{" "}
                     <span
                       className={
-                        idx === activeIndex ? "text-slate-300" : "text-slate-400"
+                        idx === activeIndex ? "text-[#9CA3AF]" : "text-[#A39E93]"
                       }
                     >
                       ·
@@ -211,11 +218,11 @@ export function RegionIndustrySearch({
                     {item.industryName}
                   </span>
                   <span
-                    className={`text-xs ${
-                      idx === activeIndex ? "text-slate-300" : "text-slate-500"
+                    className={`text-xs font-medium ${
+                      idx === activeIndex ? "text-[#D1D5DB]" : "text-[#6C727E]"
                     }`}
                   >
-                    상세 진단 →
+                    진단 보기
                   </span>
                 </button>
               </li>

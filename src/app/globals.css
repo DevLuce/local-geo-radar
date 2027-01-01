@@ -2,26 +2,66 @@
 
 :root {
   color-scheme: light;
+  --paper-ground: #f7f5f0;
+  --paper-sheet: #ffffff;
+  --paper-inset: #f1efe9;
+  --hairline: #e4e0d8;
+  --ink-primary: #14161a;
+  --ink-secondary: #4a505a;
+  --ink-muted: #6c727e;
+  --accent-vermilion: #c4342d;
+  --accent-jade: #0f6e66;
+  --accent-navy: #244a70;
+  --accent-amber: #b86e14;
+}
+
+@theme inline {
+  --font-sans: var(--font-sans-kr), "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --font-mono: var(--font-mono-data), ui-monospace, SFMono-Regular, monospace;
+}
+
+html {
+  background-color: var(--paper-ground);
+  color: var(--ink-primary);
+  scroll-behavior: smooth;
 }
 
 body {
-  background-color: #f8fafc;
-  color: #0f172a;
+  background-color: var(--paper-ground);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
   word-break: keep-all;
   overflow-wrap: break-word;
-  font-family:
-    "Pretendard Variable",
-    "Pretendard",
-    -apple-system,
-    BlinkMacSystemFont,
-    "Apple SD Gothic Neo",
-    "Noto Sans KR",
-    "Segoe UI",
-    sans-serif;
+  caret-color: var(--accent-jade);
+}
+
+::selection {
+  background-color: #dcebe9;
+  color: #0e2c2a;
+}
+
+a {
+  text-underline-offset: 3px;
+}
+
+:focus-visible {
+  outline: 2px solid #14161a;
+  outline-offset: 2px;
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+.font-data {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle horizontal scroll fade hint for narrow viewports */
+.scroll-x-clean {
+  scrollbar-width: thin;
+  scrollbar-color: #cdc7bc transparent;
 }
 
 @page {
@@ -33,7 +73,7 @@ body {
   html,
   body {
     background-color: #ffffff !important;
-    color: #0f172a !important;
+    color: #14161a !important;
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
     margin: 0 !important;
