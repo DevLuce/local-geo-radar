@@ -398,7 +398,7 @@ export function getCachedRegionalQuestion(
   });
 }
 
-export function getCachedBulkRegionalQuestions(
+export async function getCachedBulkRegionalQuestions(
   slugs: readonly string[],
   fetchImpl?: typeof fetch,
 ): Promise<CachedPayload<GenRankBulkQuestionResultsResponseRaw>> {
@@ -406,11 +406,32 @@ export function getCachedBulkRegionalQuestions(
     .sort()
     .slice(0, 50);
 
-  return fetchWithCacheAndGuard<GenRankBulkQuestionResultsResponseRaw>({
+  const payload = await fetchWithCacheAndGuard<GenRankBulkQuestionResultsResponseRaw>({
     cacheKey: `bulk-questions:ko:${sortedSlugs.join(",")}`,
     ttlSeconds: DATA_REVALIDATE_SECONDS,
     estimatedQuotaCost: Math.max(1, sortedSlugs.length),
     fetcher: (opts) => fetchBulkQuestionResults(sortedSlugs, opts),
     fetchImpl,
   });
+
+  // Warm per-question memory cache from bulk results so drilling down from
+  // `/` overview into `/diagnose/[key]` or `/report/[key]` avoids redundant API calls.
+  const nowMs = Date.now();
+  const expiresAtMs = nowMs + DATA_REVALIDATE_SECONDS * 1000;
+  for (const item of payload.data.results ?? []) {
+    const slug = item.question?.slug;
+    if (!slug) continue;
+    const key = `question:ko:${slug}`;
+    const existing = memoryCache.get(key);
+    if (!existing || existing.expiresAtMs <= nowMs) {
+      setMemoryEntry(key, {
+        data: item,
+        etag: null,
+        fetchedAtMs: nowMs,
+        expiresAtMs,
+      });
+    }
+  }
+
+  return payload;
 }
