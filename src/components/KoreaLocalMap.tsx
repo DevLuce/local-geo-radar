@@ -1,10 +1,24 @@
 "use client";
 
+import { useState } from "react";
 import {
   getGraduatedDivergencePin,
   getOpportunityStyle,
 } from "@/components/score-styles";
 import type { RegionOverviewItem } from "@/lib/genrank/types";
+import {
+  CAPITAL_MAP_VIEWBOX,
+  CAPITAL_SURROUNDING_PATHS,
+  CAPITAL_ZOOM_RECT,
+  HAN_RIVER_PATH,
+  KOREA_PROVINCE_PATHS,
+  NATIONAL_MAP_VIEWBOX,
+  SEOUL_DISTRICT_PATHS,
+  SEOUL_OUTLINE_PATH,
+  ULLEUNGDO_INSET_PATH,
+  projectCapital,
+  projectNational,
+} from "@/lib/geo/korea-map-paths";
 
 export type MapMetricMode = "divergence" | "opportunity";
 
@@ -16,33 +30,19 @@ interface KoreaLocalMapProps {
 }
 
 /**
- * Calibrated non-overlapping pin coordinates for the zoomed Capital Area
- * cartographic inset (`viewBox="0 0 116 92"`).
+ * Minimal callout offsets (with crisp cartographic leader lines back to the
+ * exact WGS84 anchor dot) ONLY for ultra-adjacent hubs so zero badges overlap.
  */
-const CAPITAL_INSET_POSITIONS: Record<string, { x: number; y: number }> = {
-  "gg-ilsan": { x: 25, y: 17 },
-  "seoul-mapo": { x: 46, y: 31 },
-  "seoul-gangnam": { x: 74, y: 33 },
-  "seoul-songpa": { x: 96, y: 36 },
-  "seoul-seocho": { x: 56, y: 52 },
-  incheon: { x: 17, y: 37 },
-  "incheon-songdo": { x: 20, y: 55 },
-  "gg-bundang": { x: 86, y: 60 },
-  "gg-suwon": { x: 52, y: 76 },
+const NATIONAL_CALLOUT_OFFSETS: Record<string, { dx: number; dy: number }> = {
+  cheongju: { dx: 24, dy: -13 },
+  daejeon: { dx: -24, dy: 14 },
+  jeju: { dx: 42, dy: 0 },
 };
 
-/**
- * Calibrated national pin coordinates matched to the refined South Korea
- * peninsula silhouette (`viewBox="0 0 100 112"`).
- */
-const NATIONAL_PIN_POSITIONS: Record<string, { x: number; y: number }> = {
-  chuncheon: { x: 58, y: 21 },
-  cheongju: { x: 54, y: 42 },
-  daejeon: { x: 40, y: 55 },
-  daegu: { x: 69, y: 60 },
-  gwangju: { x: 32, y: 73 },
-  busan: { x: 78, y: 74 },
-  jeju: { x: 34, y: 100 },
+const CAPITAL_CALLOUT_OFFSETS: Record<string, { dx: number; dy: number }> = {
+  "seoul-gangnam": { dx: 0, dy: -34 },
+  "seoul-songpa": { dx: 46, dy: -2 },
+  "seoul-seocho": { dx: -34, dy: 24 },
 };
 
 function getMetricValue(item: RegionOverviewItem, mode: MapMetricMode): number {
@@ -60,7 +60,7 @@ function getPinStyle(
   return {
     fill: s.pinFill,
     stroke: s.pinStroke,
-    radiusDelta: item.opportunityGrade === "S" ? 0.5 : 0,
+    radiusDelta: item.opportunityGrade === "S" ? 1 : 0,
   };
 }
 
@@ -70,6 +70,8 @@ export function KoreaLocalMap({
   metricMode,
   onSelect,
 }: KoreaLocalMapProps) {
+  const [hoveredKey, setHoveredKey] = useState<string | null>(null);
+
   const capitalItems = items.filter(
     (item) =>
       item.macroRegion === "seoul" || item.macroRegion === "gyeonggi_incheon",
@@ -79,114 +81,140 @@ export function KoreaLocalMap({
       item.macroRegion !== "seoul" && item.macroRegion !== "gyeonggi_incheon",
   );
 
+  const activeItem =
+    items.find((i) => i.diagnosisKey === (hoveredKey ?? selectedKey)) ?? null;
+  const activeProvinceCode = activeItem?.provinceCode ?? null;
+  const activeRegionSlug = activeItem?.regionSlug ?? null;
+
+  const highlightFill =
+    metricMode === "divergence" ? "#FBEAE8" : "#E6F4F2";
+  const highlightStroke =
+    metricMode === "divergence" ? "#C4342D" : "#0F6E66";
+
   return (
     <div className="space-y-3">
-      <div className="grid items-stretch gap-3 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,1.02fr)]">
-        {/* National South Korea Cartographic SVG */}
-        <div className="flex flex-col rounded-xl border border-[#E4E0D8] bg-[#F7F5F0]/80 p-3">
+      <div className="grid items-stretch gap-3 lg:grid-cols-[minmax(0,1.02fr)_minmax(0,1.08fr)]">
+        {/* National South Korea Official Administrative Map (KOSTAT WGS84) */}
+        <div className="flex flex-col rounded-xl border border-[#E4E0D8] bg-[#EDF2F6] p-3">
           <div className="mb-1.5 flex items-center justify-between text-[11px]">
             <span className="font-semibold text-[#14161A]">
-              전국 주요 상권 분포
+              전국 17개 시·도 행정구역 지도
             </span>
-            <span className="text-[#6C727E]">핀 클릭 시 요약표 갱신</span>
+            <span className="text-[#4A505A]">핀 클릭 시 요약표 갱신</span>
           </div>
 
           <svg
-            viewBox="0 0 100 112"
-            className="mx-auto my-auto h-auto w-full max-w-[330px] select-none"
+            viewBox={`0 0 ${NATIONAL_MAP_VIEWBOX.width} ${NATIONAL_MAP_VIEWBOX.height}`}
+            className="mx-auto my-auto h-auto w-full max-w-[320px] select-none"
             role="img"
             aria-label="대한민국 지역별 AI 지표 지도"
           >
-            {/* South Korea Mainland Coastline Silhouette */}
-            <path
-              d="M 28 19 C 31 14, 37 12, 43 11 C 49 10, 56 10, 62 9 C 66 9, 69 12, 72 17 C 75 23, 79 30, 82 38 C 84 44, 86 50, 87 56 C 88 58, 86 60, 84 62 C 85 65, 84 69, 82 73 C 79 77, 75 79, 70 80 C 66 80, 63 83, 59 83 C 54 83, 50 85, 45 86 C 40 87, 35 88, 30 89 C 26 90, 23 87, 22 83 C 21 79, 23 75, 25 71 C 26 67, 24 64, 26 60 C 28 57, 27 52, 24 49 C 21 47, 19 44, 21 41 C 23 39, 26 40, 27 37 C 27 34, 24 31, 24 27 C 24 24, 26 22, 28 19 Z"
-              fill="#FFFFFF"
-              stroke="#B9B2A5"
-              strokeWidth="0.95"
-              strokeLinejoin="round"
-            />
-
-            {/* Subtle Cartographic Macro-Region Hairline Dividers */}
-            <g stroke="#E6E1D8" strokeWidth="0.55" fill="none">
-              {/* Capital / Gangwon */}
-              <path d="M 46 11 C 47 18, 49 26, 48 35" />
-              {/* Capital / Chungcheong */}
-              <path d="M 24 36 C 33 37, 41 36, 48 35" />
-              {/* Gangwon / Yeongnam & Chungcheong */}
-              <path d="M 48 35 C 58 35, 69 36, 81 36" />
-              {/* Chungcheong / Honam */}
-              <path d="M 25 58 C 34 59, 43 59, 50 61" />
-              {/* Chungcheong+Honam / Yeongnam */}
-              <path d="M 54 35 C 53 48, 52 62, 52 84" />
+            {/* 17 Official Province Polygons */}
+            <g>
+              {KOREA_PROVINCE_PATHS.map((province) => {
+                const isActive = province.code === activeProvinceCode;
+                return (
+                  <path
+                    key={province.code}
+                    d={province.d}
+                    fill={isActive ? highlightFill : "#FFFFFF"}
+                    stroke={isActive ? highlightStroke : "#C2BBB0"}
+                    strokeWidth={isActive ? 1.15 : 0.75}
+                    strokeLinejoin="round"
+                    className="transition-colors duration-150"
+                  />
+                );
+              })}
             </g>
 
-            {/* Jeju Island Silhouette (realistic elongated volcanic shape) */}
-            <path
-              d="M 24 102 C 26 98.5, 32 97.5, 38 98 C 42 98.5, 45 100.5, 43 103 C 40 105.5, 33 106, 27 105 C 24.5 104.5, 23 103.5, 24 102 Z"
-              fill="#FFFFFF"
-              stroke="#B9B2A5"
-              strokeWidth="0.9"
-            />
+            {/* Official Ulleungdo & Dokdo East Sea Inset Frame */}
+            <g aria-label="울릉도 및 독도">
+              <rect
+                x="264"
+                y="94"
+                width="48"
+                height="44"
+                rx="3"
+                fill="#E6EEF4"
+                fillOpacity="0.85"
+                stroke="#B8C4CE"
+                strokeWidth="0.7"
+                strokeDasharray="2.5 1.8"
+              />
+              {ULLEUNGDO_INSET_PATH ? (
+                <path
+                  d={ULLEUNGDO_INSET_PATH}
+                  fill="#FFFFFF"
+                  stroke="#9C9589"
+                  strokeWidth="0.8"
+                />
+              ) : null}
+              <circle cx="301" cy="121" r="1.4" fill="#9C9589" />
+              <circle cx="303.8" cy="121.4" r="1.1" fill="#9C9589" />
+              <text
+                x="288"
+                y="105"
+                textAnchor="middle"
+                fontSize="7.2"
+                fontWeight="600"
+                fill="#5A6672"
+              >
+                울릉도·독도
+              </text>
+            </g>
 
-            {/* Ulleungdo & Dokdo */}
-            <path
-              d="M 90.5 34.5 L 92.2 33.8 L 93.2 35.1 L 91.6 36.2 Z"
-              fill="#FFFFFF"
-              stroke="#B9B2A5"
-              strokeWidth="0.7"
-            />
-            <circle cx="96.5" cy="36.6" r="0.65" fill="#B9B2A5" />
+            {/* Exact Mathematically Projected Capital Area Zoom Frame */}
+            <g>
+              <rect
+                x={CAPITAL_ZOOM_RECT.x}
+                y={CAPITAL_ZOOM_RECT.y}
+                width={CAPITAL_ZOOM_RECT.width}
+                height={CAPITAL_ZOOM_RECT.height}
+                rx="3"
+                fill="#244A70"
+                fillOpacity="0.09"
+                stroke="#244A70"
+                strokeWidth="1.2"
+                strokeDasharray="3 2"
+              />
+              <rect
+                x={CAPITAL_ZOOM_RECT.x - 10}
+                y={CAPITAL_ZOOM_RECT.y - 16}
+                width="64"
+                height="13.5"
+                rx="2.5"
+                fill="#244A70"
+              />
+              <text
+                x={CAPITAL_ZOOM_RECT.x + 22}
+                y={CAPITAL_ZOOM_RECT.y - 6.8}
+                textAnchor="middle"
+                fontSize="7.5"
+                fontWeight="700"
+                fill="#FFFFFF"
+              >
+                수도권 ({capitalItems.length}) 확대
+              </text>
+            </g>
 
-            {/* Capital Area Zoom Frame */}
-            <rect
-              x="23.5"
-              y="16.5"
-              width="23.5"
-              height="20.5"
-              rx="2.5"
-              fill="#244A70"
-              fillOpacity="0.06"
-              stroke="#244A70"
-              strokeWidth="0.7"
-              strokeDasharray="2 1.3"
-            />
-            <text
-              x="35.2"
-              y="25.5"
-              textAnchor="middle"
-              fontSize="2.75"
-              fontWeight="700"
-              fill="#244A70"
-            >
-              수도권 ({capitalItems.length})
-            </text>
-            <text
-              x="35.2"
-              y="29.6"
-              textAnchor="middle"
-              fontSize="2.15"
-              fontWeight="500"
-              fill="#4A505A"
-            >
-              확대 지도
-            </text>
-
-            {/* Non-capital Regional Pins */}
+            {/* Exact WGS84 Regional Pins */}
             {regionalItems.map((item) => {
               const isSelected = item.diagnosisKey === selectedKey;
               const value = getMetricValue(item, metricMode);
               const { fill, stroke, radiusDelta } = getPinStyle(item, metricMode);
-              const pos = NATIONAL_PIN_POSITIONS[item.regionSlug] ?? {
-                x: item.x,
-                y: item.y,
+              const anchor = projectNational(item.lng, item.lat);
+              const offset = NATIONAL_CALLOUT_OFFSETS[item.regionSlug] ?? {
+                dx: 0,
+                dy: 0,
               };
-              const isJeju = item.regionSlug === "jeju";
-              const r = (isSelected ? 4.3 : 3.6) + radiusDelta;
+              const hasLeader = offset.dx !== 0 || offset.dy !== 0;
+              const badgeX = anchor.x + offset.dx;
+              const badgeY = anchor.y + offset.dy;
+              const r = (isSelected ? 12 : 10.5) + radiusDelta;
 
               return (
                 <g
                   key={item.diagnosisKey}
-                  transform={`translate(${pos.x}, ${pos.y})`}
                   role="button"
                   tabIndex={0}
                   aria-label={`${item.regionName} ${item.industryName} ${
@@ -196,6 +224,8 @@ export function KoreaLocalMap({
                   } ${value}점`}
                   aria-pressed={isSelected}
                   onClick={() => onSelect(item.diagnosisKey)}
+                  onMouseEnter={() => setHoveredKey(item.diagnosisKey)}
+                  onMouseLeave={() => setHoveredKey(null)}
                   onKeyDown={(e) => {
                     if (e.key === "Enter" || e.key === " ") {
                       e.preventDefault();
@@ -204,46 +234,67 @@ export function KoreaLocalMap({
                   }}
                   className="cursor-pointer outline-none"
                 >
-                  {isSelected ? (
-                    <circle
-                      r={r + 2}
-                      fill="none"
-                      stroke="#14161A"
-                      strokeWidth="1"
-                    />
+                  {hasLeader ? (
+                    <>
+                      <line
+                        x1={anchor.x}
+                        y1={anchor.y}
+                        x2={badgeX}
+                        y2={badgeY}
+                        stroke="#4A505A"
+                        strokeWidth="1"
+                        strokeDasharray="2 1.5"
+                      />
+                      <circle
+                        cx={anchor.x}
+                        cy={anchor.y}
+                        r="3"
+                        fill={fill}
+                        stroke="#FFFFFF"
+                        strokeWidth="1.2"
+                      />
+                    </>
                   ) : null}
-                  <circle
-                    r={r}
-                    fill={fill}
-                    stroke={isSelected ? "#FFFFFF" : stroke}
-                    strokeWidth={isSelected ? 1.1 : 0.6}
-                  />
-                  <text
-                    y="1.1"
-                    textAnchor="middle"
-                    fontSize="2.65"
-                    fontWeight="700"
-                    fill="#FFFFFF"
-                    style={{ fontFamily: "var(--font-mono)" }}
-                  >
-                    {value}
-                  </text>
-                  <g transform={isJeju ? "translate(12, -1.5)" : "translate(0, 0)"}>
-                    <rect
-                      x={isJeju ? "-5.5" : "-7.2"}
-                      y={isJeju ? "-2.2" : String(r + 1.1)}
-                      width={isJeju ? "11" : "14.4"}
-                      height="4.4"
-                      rx="1.2"
-                      fill={isSelected ? "#14161A" : "#FFFFFF"}
-                      stroke={isSelected ? "#14161A" : "#D8D3C8"}
-                      strokeWidth="0.4"
+
+                  <g transform={`translate(${badgeX}, ${badgeY})`}>
+                    {isSelected ? (
+                      <circle
+                        r={r + 3.5}
+                        fill="none"
+                        stroke="#14161A"
+                        strokeWidth="2"
+                      />
+                    ) : null}
+                    <circle
+                      r={r}
+                      fill={fill}
+                      stroke={isSelected ? "#FFFFFF" : stroke}
+                      strokeWidth={isSelected ? 1.8 : 1}
                     />
                     <text
-                      x="0"
-                      y={isJeju ? "0.95" : String(r + 4.15)}
+                      y="3.2"
                       textAnchor="middle"
-                      fontSize="2.6"
+                      fontSize="8.5"
+                      fontWeight="700"
+                      fill="#FFFFFF"
+                      style={{ fontFamily: "var(--font-mono)" }}
+                    >
+                      {value}
+                    </text>
+                    <rect
+                      x="-18"
+                      y={String(r + 2.5)}
+                      width="36"
+                      height="13.5"
+                      rx="3"
+                      fill={isSelected ? "#14161A" : "#FFFFFF"}
+                      stroke={isSelected ? "#14161A" : "#C8C3B8"}
+                      strokeWidth="0.9"
+                    />
+                    <text
+                      y={String(r + 12)}
+                      textAnchor="middle"
+                      fontSize="8.3"
                       fontWeight="700"
                       fill={isSelected ? "#FFFFFF" : "#14161A"}
                     >
@@ -256,169 +307,258 @@ export function KoreaLocalMap({
           </svg>
         </div>
 
-        {/* Seoul / Gyeonggi / Incheon Cartographic Inset */}
-        <div className="flex flex-col rounded-xl border border-[#E4E0D8] bg-[#F7F5F0]/80 p-3">
+        {/* Seoul 25-Gu + Gyeonggi/Incheon + Real Han River Zoomed Map */}
+        <div className="flex flex-col rounded-xl border border-[#E4E0D8] bg-[#EDF2F6] p-3">
           <div className="mb-1.5 flex items-center justify-between text-[11px]">
             <span className="font-semibold text-[#14161A]">
-              서울 · 수도권 확대 지도
+              서울 25구 · 수도권 확대 지도
             </span>
-            <span className="font-data text-[#6C727E]">
-              {capitalItems.length}개 상권
+            <span className="font-data text-[#4A505A]">
+              {capitalItems.length}개 상권 · 한강·시군구 경계
             </span>
           </div>
 
           <svg
-            viewBox="0 0 116 92"
-            className="my-auto h-auto w-full select-none rounded-lg border border-[#E4E0D8] bg-[#FFFFFF]"
+            viewBox={`0 0 ${CAPITAL_MAP_VIEWBOX.width} ${CAPITAL_MAP_VIEWBOX.height}`}
+            className="my-auto h-auto w-full select-none rounded-lg border border-[#D4DDE5] bg-[#EDF2F6]"
             role="img"
             aria-label="서울 및 수도권 확대 지도"
           >
-            {/* Subtle Gyeonggi / Incheon Land Backdrop */}
-            <path
-              d="M 10 10 C 24 6, 48 5, 76 8 C 94 10, 108 18, 110 38 C 112 58, 104 78, 84 86 C 62 90, 34 86, 18 72 C 8 62, 6 42, 8 24 Z"
-              fill="#F7F5F0"
-              stroke="#E4E0D8"
-              strokeWidth="0.8"
-            />
+            <defs>
+              <clipPath id="capital-map-clip">
+                <rect
+                  x="0"
+                  y="0"
+                  width={CAPITAL_MAP_VIEWBOX.width}
+                  height={CAPITAL_MAP_VIEWBOX.height}
+                />
+              </clipPath>
+            </defs>
 
-            {/* Stylized Seoul Administrative Boundary Silhouette */}
-            <path
-              d="M 38 24 C 45 18, 57 14, 70 16 C 83 18, 95 22, 102 30 C 106 37, 104 46, 94 50 C 83 54, 70 57, 56 56 C 43 55, 34 48, 32 39 C 31 33, 33 28, 38 24 Z"
-              fill="#FFFFFF"
-              stroke="#B9B2A5"
-              strokeWidth="0.95"
-              strokeLinejoin="round"
-            />
-
-            {/* Han River Ribbon flowing East -> West through Seoul */}
-            <path
-              d="M 110 34 C 96 36, 86 41, 74 41 C 61 41, 51 37, 38 35 C 27 33, 18 29, 8 24"
-              fill="none"
-              stroke="#D5E3EE"
-              strokeWidth="3.2"
-              strokeLinecap="round"
-            />
-
-            {/* Quiet Geographic Watermark Labels */}
-            <text
-              x="67"
-              y="22"
-              textAnchor="middle"
-              fontSize="3"
-              fontWeight="600"
-              fill="#8B857B"
-            >
-              서울특별시
-            </text>
-            <text
-              x="16"
-              y="68"
-              textAnchor="middle"
-              fontSize="2.7"
-              fontWeight="500"
-              fill="#9A948A"
-            >
-              인천
-            </text>
-            <text
-              x="92"
-              y="79"
-              textAnchor="middle"
-              fontSize="2.7"
-              fontWeight="500"
-              fill="#9A948A"
-            >
-              경기도
-            </text>
-
-            {/* Capital Area Pins */}
-            {capitalItems.map((item, idx) => {
-              const isSelected = item.diagnosisKey === selectedKey;
-              const value = getMetricValue(item, metricMode);
-              const { fill, stroke, radiusDelta } = getPinStyle(item, metricMode);
-              const pos = CAPITAL_INSET_POSITIONS[item.regionSlug] ?? {
-                x: 24 + ((idx * 19) % 72),
-                y: 22 + Math.floor(idx / 4) * 24,
-              };
-              const r = (isSelected ? 5.2 : 4.5) + radiusDelta;
-
-              return (
-                <g
-                  key={item.diagnosisKey}
-                  transform={`translate(${pos.x}, ${pos.y})`}
-                  role="button"
-                  tabIndex={0}
-                  aria-label={`${item.regionName} ${item.industryName} ${
-                    metricMode === "divergence"
-                      ? "AI 맹점 지수"
-                      : "공략 기회 지수"
-                  } ${value}점`}
-                  aria-pressed={isSelected}
-                  onClick={() => onSelect(item.diagnosisKey)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") {
-                      e.preventDefault();
-                      onSelect(item.diagnosisKey);
-                    }
-                  }}
-                  className="cursor-pointer outline-none"
-                >
-                  {isSelected ? (
-                    <circle
-                      r={r + 2.2}
-                      fill="none"
-                      stroke="#14161A"
-                      strokeWidth="1.15"
+            <g clipPath="url(#capital-map-clip)">
+              {/* Layer 1: Surrounding Gyeonggi & Incheon Municipalities */}
+              <g>
+                {CAPITAL_SURROUNDING_PATHS.map((muni) => {
+                  const isActive =
+                    muni.regionSlug !== null &&
+                    muni.regionSlug === activeRegionSlug;
+                  return (
+                    <path
+                      key={muni.code}
+                      d={muni.d}
+                      fill={isActive ? highlightFill : "#F4F1EA"}
+                      stroke={isActive ? highlightStroke : "#D5CFC3"}
+                      strokeWidth={isActive ? 1.2 : 0.75}
+                      strokeLinejoin="round"
+                      className="transition-colors duration-150"
                     />
-                  ) : null}
-                  <circle
-                    r={r}
-                    fill={fill}
-                    stroke={isSelected ? "#FFFFFF" : stroke}
-                    strokeWidth={isSelected ? 1.2 : 0.7}
-                  />
-                  <text
-                    y="1.35"
-                    textAnchor="middle"
-                    fontSize="3.2"
-                    fontWeight="700"
-                    fill="#FFFFFF"
-                    style={{ fontFamily: "var(--font-mono)" }}
+                  );
+                })}
+              </g>
+
+              {/* Layer 2: Official Seoul 25 Districts */}
+              <g>
+                {SEOUL_DISTRICT_PATHS.map((gu) => {
+                  const isActive =
+                    gu.regionSlug !== null &&
+                    gu.regionSlug === activeRegionSlug;
+                  return (
+                    <path
+                      key={gu.code}
+                      d={gu.d}
+                      fill={isActive ? highlightFill : "#FFFFFF"}
+                      stroke={isActive ? highlightStroke : "#B8B1A4"}
+                      strokeWidth={isActive ? 1.4 : 0.85}
+                      strokeLinejoin="round"
+                      className="transition-colors duration-150"
+                    />
+                  );
+                })}
+              </g>
+
+              {/* Layer 3: Real WGS84 Han River Course */}
+              <path
+                d={HAN_RIVER_PATH}
+                fill="none"
+                stroke="#BCD5E8"
+                strokeWidth="5.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <path
+                d={HAN_RIVER_PATH}
+                fill="none"
+                stroke="#D9EAF6"
+                strokeWidth="1.6"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+
+              {/* Layer 4: Crisp Seoul Metropolitan Outer Boundary */}
+              {SEOUL_OUTLINE_PATH ? (
+                <path
+                  d={SEOUL_OUTLINE_PATH}
+                  fill="none"
+                  stroke="#5E584E"
+                  strokeWidth="1.35"
+                  strokeLinejoin="round"
+                />
+              ) : null}
+
+              {/* Quiet Geographic Watermark Labels */}
+              <text
+                x="185"
+                y="62"
+                textAnchor="middle"
+                fontSize="8.5"
+                fontWeight="700"
+                fill="#7D766B"
+                letterSpacing="0.06em"
+              >
+                서울특별시
+              </text>
+              <text
+                x="56"
+                y="150"
+                textAnchor="middle"
+                fontSize="8"
+                fontWeight="600"
+                fill="#7A8692"
+              >
+                인천
+              </text>
+              <text
+                x="294"
+                y="246"
+                textAnchor="middle"
+                fontSize="8"
+                fontWeight="600"
+                fill="#8B8478"
+              >
+                경기도
+              </text>
+
+              {/* Layer 5: Exact WGS84 Capital Area Pins */}
+              {capitalItems.map((item) => {
+                const isSelected = item.diagnosisKey === selectedKey;
+                const value = getMetricValue(item, metricMode);
+                const { fill, stroke, radiusDelta } = getPinStyle(
+                  item,
+                  metricMode,
+                );
+                const anchor = projectCapital(item.lng, item.lat);
+                const offset = CAPITAL_CALLOUT_OFFSETS[item.regionSlug] ?? {
+                  dx: 0,
+                  dy: 0,
+                };
+                const hasLeader = offset.dx !== 0 || offset.dy !== 0;
+                const badgeX = anchor.x + offset.dx;
+                const badgeY = anchor.y + offset.dy;
+                const r = (isSelected ? 12.2 : 10.8) + radiusDelta;
+
+                return (
+                  <g
+                    key={item.diagnosisKey}
+                    role="button"
+                    tabIndex={0}
+                    aria-label={`${item.regionName} ${item.industryName} ${
+                      metricMode === "divergence"
+                        ? "AI 맹점 지수"
+                        : "공략 기회 지수"
+                    } ${value}점`}
+                    aria-pressed={isSelected}
+                    onClick={() => onSelect(item.diagnosisKey)}
+                    onMouseEnter={() => setHoveredKey(item.diagnosisKey)}
+                    onMouseLeave={() => setHoveredKey(null)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        onSelect(item.diagnosisKey);
+                      }
+                    }}
+                    className="cursor-pointer outline-none"
                   >
-                    {value}
-                  </text>
-                  <rect
-                    x="-9"
-                    y={String(r + 1.3)}
-                    width="18"
-                    height="5.2"
-                    rx="1.3"
-                    fill={isSelected ? "#14161A" : "#FFFFFF"}
-                    stroke={isSelected ? "#14161A" : "#D8D3C8"}
-                    strokeWidth="0.45"
-                  />
-                  <text
-                    y={String(r + 4.9)}
-                    textAnchor="middle"
-                    fontSize="3.1"
-                    fontWeight="700"
-                    fill={isSelected ? "#FFFFFF" : "#14161A"}
-                  >
-                    {item.shortRegionName}
-                  </text>
-                </g>
-              );
-            })}
+                    {hasLeader ? (
+                      <>
+                        <line
+                          x1={anchor.x}
+                          y1={anchor.y}
+                          x2={badgeX}
+                          y2={badgeY}
+                          stroke="#343A44"
+                          strokeWidth="1.1"
+                          strokeDasharray="2.2 1.6"
+                        />
+                        <circle
+                          cx={anchor.x}
+                          cy={anchor.y}
+                          r="3.4"
+                          fill={fill}
+                          stroke="#FFFFFF"
+                          strokeWidth="1.3"
+                        />
+                      </>
+                    ) : null}
+
+                    <g transform={`translate(${badgeX}, ${badgeY})`}>
+                      {isSelected ? (
+                        <circle
+                          r={r + 3.5}
+                          fill="none"
+                          stroke="#14161A"
+                          strokeWidth="2.1"
+                        />
+                      ) : null}
+                      <circle
+                        r={r}
+                        fill={fill}
+                        stroke={isSelected ? "#FFFFFF" : stroke}
+                        strokeWidth={isSelected ? 1.8 : 1}
+                      />
+                      <text
+                        y="3.3"
+                        textAnchor="middle"
+                        fontSize="8.6"
+                        fontWeight="700"
+                        fill="#FFFFFF"
+                        style={{ fontFamily: "var(--font-mono)" }}
+                      >
+                        {value}
+                      </text>
+                      <rect
+                        x="-18"
+                        y={String(r + 2.5)}
+                        width="36"
+                        height="13.8"
+                        rx="3"
+                        fill={isSelected ? "#14161A" : "#FFFFFF"}
+                        stroke={isSelected ? "#14161A" : "#C8C3B8"}
+                        strokeWidth="0.9"
+                      />
+                      <text
+                        y={String(r + 12.2)}
+                        textAnchor="middle"
+                        fontSize="8.5"
+                        fontWeight="700"
+                        fill={isSelected ? "#FFFFFF" : "#14161A"}
+                      >
+                        {item.shortRegionName}
+                      </text>
+                    </g>
+                  </g>
+                );
+              })}
+            </g>
           </svg>
         </div>
       </div>
 
-      {/* Unified Compact Graduated Legend Strip */}
+      {/* Unified Compact Graduated Legend & Map Boundary Attribution */}
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#E4E0D8] bg-[#F7F5F0] px-3.5 py-2 text-[11px] text-[#4A505A]">
         {metricMode === "divergence" ? (
           <>
             <span className="font-semibold text-[#14161A]">
-              AI 맹점 지수 단계 (높을수록 해외·네이버 추천 괴리 심화)
+              AI 맹점 지수 (행정구역 경계: 통계청 KOSTAT)
             </span>
             <div className="flex flex-wrap items-center gap-3 font-data">
               <span className="inline-flex items-center gap-1.5">
@@ -446,7 +586,7 @@ export function KoreaLocalMap({
         ) : (
           <>
             <span className="font-semibold text-[#14161A]">
-              공략 기회 등급 (선두 경합·모델 분산·비독점 종합)
+              공략 기회 등급 (행정구역 경계: 통계청 KOSTAT)
             </span>
             <div className="flex flex-wrap items-center gap-3 font-data">
               <span className="inline-flex items-center gap-1.5">

@@ -403,9 +403,15 @@ export interface KoreaRegionMeta {
   level: "sido" | "sigungu";
   macroRegion: KoreaMacroRegion;
   macroRegionLabelKo: string;
-  /** Normalized SVG map x coordinate (0..100). */
+  /** KOSTAT 2-digit province code (e.g. "11" for Seoul, "21" for Busan). */
+  provinceCode: string;
+  /** Real WGS84 latitude (degrees North). */
+  lat: number;
+  /** Real WGS84 longitude (degrees East). */
+  lng: number;
+  /** Normalized SVG map x coordinate (0..100, derived from WGS84 projection). */
   x: number;
-  /** Normalized SVG map y coordinate (0..100). */
+  /** Normalized SVG map y coordinate (0..100, derived from WGS84 projection). */
   y: number;
   isFeatured: boolean;
 }
@@ -428,6 +434,9 @@ export interface RegionOverviewItem {
   shortRegionName: string;
   macroRegion: KoreaMacroRegion;
   macroRegionLabelKo: string;
+  provinceCode: string;
+  lat: number;
+  lng: number;
   x: number;
   y: number;
   weekStart: string;

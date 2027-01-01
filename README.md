@@ -87,5 +87,6 @@ npm run check
 ## 데이터 출처 및 운영 정보
 
 - **Data Source:** `Source: GenRank.com` (GenRank API v2)
+- **Map Geometry Source:** 통계청(KOSTAT) 2018 센서스용 행정구역 경계 (`southkorea/southkorea-maps` 공개 데이터 기반 경량 정적 SVG 내장, 외부 지도 API 키·런타임 외부 요청 없음)
 - 원시 API JSON 응답 덤프를 저장소에 포함하지 않으며, 모든 데이터는 서버 런타임에서 `GENRANK_API_KEY`로 실시간 조회 후 런타임 캐시로만 유지됩니다.
 - **Maintainer:** DevLuce
