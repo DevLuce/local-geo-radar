@@ -13,6 +13,7 @@ export const dynamic = "force-dynamic";
 
 interface PageProps {
   params: Promise<{ categoryKey: string }>;
+  searchParams: Promise<{ shop?: string }>;
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
@@ -24,15 +25,16 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   };
 }
 
-export default async function DiagnosePage({ params }: PageProps) {
-  const { categoryKey } = await params;
+export default async function DiagnosePage({ params, searchParams }: PageProps) {
+  const [{ categoryKey }, query] = await Promise.all([params, searchParams]);
+  const initialShop = typeof query.shop === "string" ? query.shop : "";
 
   try {
     const [data, meta] = await Promise.all([
       getDiagnosePayload(categoryKey),
       getRegionalMetaPayload().catch(() => null),
     ]);
-    return <DiagnoseClient data={data} meta={meta} />;
+    return <DiagnoseClient data={data} meta={meta} initialShop={initialShop} />;
   } catch (error) {
     const isNotFound =
       error instanceof GenRankApiError &&

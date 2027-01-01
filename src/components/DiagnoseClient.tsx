@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { RegionIndustrySearch } from "@/components/RegionIndustrySearch";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -12,11 +12,13 @@ import {
 } from "@/components/score-styles";
 import { CITATION_CHANNEL_LABELS } from "@/lib/analytics/citations";
 import { classifyModelGroup } from "@/lib/analytics/divergence";
+import { evaluateShopExposure } from "@/lib/analytics/shop-check";
 import type { DiagnoseApiResponse, MetaApiResponse } from "@/lib/genrank/types";
 
 interface DiagnoseClientProps {
   data: DiagnoseApiResponse;
   meta?: MetaApiResponse | null;
+  initialShop?: string;
 }
 
 function shortModelName(name: string): string {
@@ -32,14 +34,36 @@ function shortModelName(name: string): string {
   return name;
 }
 
-export function DiagnoseClient({ data, meta }: DiagnoseClientProps) {
+export function DiagnoseClient({
+  data,
+  meta,
+  initialShop = "",
+}: DiagnoseClientProps) {
   const { diagnosis, otherIndustriesInRegion, notice } = data;
-  const [brandQuery, setBrandQuery] = useState("");
+  const [brandQuery, setBrandQuery] = useState(initialShop);
   const [copied, setCopied] = useState(false);
 
   const diagnosisKey =
     diagnosis.diagnosisKey ??
     `${diagnosis.categoryKey}--${diagnosis.regionSlug ?? ""}`;
+
+  // Sync ?shop= query param without triggering server re-fetches
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    const trimmed = brandQuery.trim();
+    if (trimmed) {
+      url.searchParams.set("shop", trimmed);
+    } else {
+      url.searchParams.delete("shop");
+    }
+    window.history.replaceState(null, "", url.toString());
+  }, [brandQuery]);
+
+  const reportHref = useMemo(() => {
+    const base = `/report/${encodeURIComponent(diagnosisKey)}`;
+    const trimmed = brandQuery.trim();
+    return trimmed ? `${base}?target=${encodeURIComponent(trimmed)}` : base;
+  }, [diagnosisKey, brandQuery]);
 
   const globalSnapshots = useMemo(
     () =>
@@ -89,19 +113,27 @@ export function DiagnoseClient({ data, meta }: DiagnoseClientProps) {
     [diagnosis.rankings],
   );
 
-  const normalizedQuery = brandQuery.trim().toLowerCase();
+  const shopSummary = useMemo(
+    () => evaluateShopExposure(diagnosis, brandQuery),
+    [diagnosis, brandQuery],
+  );
+
   const matchedIds = useMemo(() => {
-    if (normalizedQuery.length < 1) return new Set<string>();
-    const ids = new Set<string>();
+    const normalized = brandQuery.trim().toLowerCase();
+    if (normalized.length < 1) return new Set<string>();
+    const ids = new Set<string>(shopSummary.matchedIds);
     for (const entity of displayedRankings) {
-      if (entity.name.toLowerCase().includes(normalizedQuery)) {
+      if (entity.name.toLowerCase().includes(normalized)) {
         ids.add(entity.id);
       }
     }
     return ids;
-  }, [displayedRankings, normalizedQuery]);
+  }, [brandQuery, shopSummary.matchedIds, displayedRankings]);
 
-  const isBrandNotFound = normalizedQuery.length >= 2 && matchedIds.size === 0;
+  const firstAction = diagnosis.prescriptions[0] ?? null;
+  const firstActionStyle = firstAction
+    ? getPriorityStyle(firstAction.priority)
+    : null;
 
   const divStyle = getDivergenceStyle(diagnosis.divergence.level);
   const oppStyle = getOpportunityStyle(diagnosis.opportunity.grade);
@@ -133,7 +165,7 @@ export function DiagnoseClient({ data, meta }: DiagnoseClientProps) {
       />
 
       <main className="mx-auto w-full max-w-7xl flex-1 space-y-6 px-4 py-6 sm:px-6">
-        {/* Editorial Masthead Directly on Paper Ground (No Kicker, No Outer Card) */}
+        {/* Editorial Masthead */}
         <section className="flex flex-col gap-4 border-b border-[#DCD7CD] pb-5 sm:flex-row sm:items-end sm:justify-between">
           <div className="space-y-1.5">
             <h1 className="text-2xl font-bold tracking-[-0.025em] text-[#14161A] sm:text-3xl">
@@ -182,7 +214,7 @@ export function DiagnoseClient({ data, meta }: DiagnoseClientProps) {
 
           <div className="flex flex-wrap items-center gap-2">
             <Link
-              href={`/report/${encodeURIComponent(diagnosisKey)}`}
+              href={reportHref}
               prefetch={false}
               className="inline-flex items-center gap-1.5 rounded-lg bg-[#14161A] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#2B3038]"
             >
@@ -207,147 +239,318 @@ export function DiagnoseClient({ data, meta }: DiagnoseClientProps) {
           </div>
         ) : null}
 
-        {/* Unified 3-Column KPI Ledger Sheet (Zero Nested Card Soup) */}
-        <section className="grid divide-y divide-[#E4E0D8] overflow-hidden rounded-xl border border-[#D8D3C8] bg-white md:grid-cols-3 md:divide-x md:divide-y-0">
-          {/* KPI 1: Divergence */}
-          <div className="min-w-0 p-5">
-            <div className="flex items-center justify-between gap-2">
-              <h2 className="text-xs font-bold text-[#4A505A]">AI 추천 차이</h2>
-              <span
-                className={`rounded border px-2 py-0.5 text-[11px] font-bold ${divStyle.badgeClass}`}
-              >
-                {diagnosis.divergence.labelKo}
-              </span>
-            </div>
-            <p className="mt-2 font-data text-4xl font-bold tracking-tight text-[#14161A]">
-              {diagnosis.divergence.score}
-              <span className="ml-1 text-sm font-normal text-[#6C727E]">
-                /100
-              </span>
-            </p>
-            <p className="mt-1.5 text-xs leading-relaxed text-[#6C727E]">
-              {diagnosis.divergence.badgeText ??
-                "해외 AI와 네이버 AI가 추천하는 곳이 얼마나 다른지 보여줘요. 점수가 높을수록 한쪽 AI만 챙기면 손해예요."}
-            </p>
-            <div className="mt-3.5 grid grid-cols-2 gap-3 border-t border-[#EFECE5] pt-3 text-xs">
-              <div className="min-w-0">
-                <p className="text-[11px] font-bold text-[#244A70]">
-                  ChatGPT·Gemini 등 1위
-                </p>
-                <p className="mt-0.5 truncate font-semibold text-[#14161A]">
-                  {diagnosis.divergence.globalTop5[0]?.name ?? "-"}
-                </p>
-              </div>
-              <div className="min-w-0">
-                <p className="text-[11px] font-bold text-[#0F6E66]">
-                  네이버 AI 1위
-                </p>
-                <p className="mt-0.5 truncate font-semibold text-[#14161A]">
-                  {diagnosis.divergence.domesticTop5[0]?.name ?? "-"}
-                </p>
-              </div>
-            </div>
-          </div>
-
-          {/* KPI 2: Opportunity */}
-          <div className="min-w-0 p-5">
-            <div className="flex items-center justify-between gap-2">
-              <h2 className="text-xs font-bold text-[#4A505A]">
-                공략 기회 점수
+        {/* 1. ACTION-FIRST TOP CONCLUSION: Shop Diagnosis Result + #1 First Action */}
+        <section className="grid divide-y divide-[#E4E0D8] overflow-hidden rounded-xl border border-[#D8D3C8] bg-white lg:grid-cols-[minmax(0,1.35fr)_minmax(0,0.95fr)] lg:divide-x lg:divide-y-0">
+          {/* Left: Shop Exposure Verdict & Live Input */}
+          <div className="min-w-0 space-y-4 p-5 sm:p-6">
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+              <h2 className="text-base font-bold tracking-[-0.015em] text-[#14161A]">
+                우리 가게 진단 결과
               </h2>
-              <span
-                className={`rounded border px-2 py-0.5 font-data text-[11px] font-bold ${oppStyle.badgeClass}`}
-              >
-                {diagnosis.opportunity.grade}등급
-              </span>
+              <div className="w-full sm:w-64">
+                <label htmlFor="top-shop-check-input" className="sr-only">
+                  우리 가게 이름으로 순위 확인
+                </label>
+                <input
+                  id="top-shop-check-input"
+                  type="search"
+                  value={brandQuery}
+                  onChange={(e) => setBrandQuery(e.target.value)}
+                  placeholder="우리 가게 이름 입력 (예: 강남레옹치과)"
+                  className="w-full rounded-lg border border-[#D8D3C8] bg-[#F7F5F0] px-3 py-2 text-xs text-[#14161A] placeholder:text-[#6C727E] focus:border-[#14161A] focus:bg-white focus:outline-none"
+                />
+              </div>
             </div>
-            <p className="mt-2 font-data text-4xl font-bold tracking-tight text-[#14161A]">
-              {diagnosis.opportunity.score}
-              <span className="ml-1 text-sm font-normal text-[#6C727E]">
-                /100
-              </span>
-            </p>
-            <p className="mt-1.5 text-xs leading-relaxed text-[#6C727E]">
-              지금 도전했을 때 추천 순위에 오르기 얼마나 쉬운지 보여줘요. 등급이
-              높을수록 빈틈이 커요.
-            </p>
-            <div className="mt-3.5 space-y-2 border-t border-[#EFECE5] pt-3 text-xs">
-              {[
-                {
-                  label: "1~2위 격차(역전 여지) 40%",
-                  value: diagnosis.opportunity.components.ciOverlapScore,
-                },
-                {
-                  label: "AI별 1위 엇갈림 35%",
-                  value: diagnosis.opportunity.components.volatilityScore,
-                },
-                {
-                  label: "상위 쏠림이 적은 정도 25%",
-                  value: diagnosis.opportunity.components.fragmentationScore,
-                },
-              ].map((sub) => (
-                <div key={sub.label} className="space-y-0.5">
-                  <div className="flex justify-between text-[11px] text-[#4A505A]">
-                    <span>{sub.label}</span>
-                    <span className="font-data font-bold text-[#14161A]">
-                      {sub.value}
+
+            {shopSummary.status === "found" && shopSummary.matchedEntity ? (
+              <div className="space-y-3.5">
+                <div className="rounded-lg border border-[#BEDCD7] bg-[#F2FAF9] p-4">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="rounded bg-[#0F6E66] px-2 py-0.5 text-[11px] font-bold text-white">
+                      추천 목록 확인 · 전체 #{shopSummary.matchedEntity.rank}위
                     </span>
+                    {typeof shopSummary.matchedEntity.inclusionRatePct ===
+                    "number" ? (
+                      <span className="font-data text-xs font-semibold text-[#0D5B54]">
+                        전체 추천 비율{" "}
+                        {shopSummary.matchedEntity.inclusionRatePct.toFixed(1)}%
+                      </span>
+                    ) : null}
                   </div>
-                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#EFECE5]">
-                    <div
-                      className={`h-full rounded-full ${oppStyle.barClass}`}
-                      style={{ width: `${sub.value}%` }}
-                    />
+                  <p className="mt-2 text-base font-bold leading-snug text-[#14161A]">
+                    {shopSummary.headlineKo}
+                  </p>
+                  <p className="mt-1 text-xs leading-relaxed text-[#343A44]">
+                    {shopSummary.detailKo}
+                  </p>
+                </div>
+
+                {/* Real-Data Global vs Naver Split Summary */}
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="rounded-lg border border-[#C7D7E6] bg-[#F4F8FB] p-3">
+                    <p className="text-[11px] font-bold text-[#244A70]">
+                      해외 AI (ChatGPT·Gemini 등)
+                    </p>
+                    <p className="mt-1 font-data text-lg font-bold text-[#14161A]">
+                      {shopSummary.globalMentioned} / {shopSummary.globalTotal}곳
+                      노출
+                    </p>
+                    <p className="mt-0.5 text-xs text-[#4A505A]">
+                      {shopSummary.globalBestRank !== null
+                        ? `최고 #${shopSummary.globalBestRank}위`
+                        : "아직 추천되지 않았어요"}
+                    </p>
+                  </div>
+
+                  <div className="rounded-lg border border-[#BEDCD7] bg-[#F2FAF9] p-3">
+                    <p className="text-[11px] font-bold text-[#0F6E66]">
+                      네이버 AI (브리핑·AI탭)
+                    </p>
+                    <p className="mt-1 font-data text-lg font-bold text-[#14161A]">
+                      {shopSummary.domesticMentioned} /{" "}
+                      {shopSummary.domesticTotal}곳 노출
+                    </p>
+                    <p className="mt-0.5 text-xs text-[#4A505A]">
+                      {shopSummary.domesticBestRank !== null
+                        ? `최고 #${shopSummary.domesticBestRank}위`
+                        : "아직 추천되지 않았어요"}
+                    </p>
                   </div>
                 </div>
-              ))}
-            </div>
-          </div>
 
-          {/* KPI 3: Top Citation Channels (Unified #244A70 Bar Color) */}
-          <div className="min-w-0 p-5">
-            <div className="flex items-center justify-between gap-2">
-              <h2 className="text-xs font-bold text-[#4A505A]">
-                AI가 가장 많이 참고한 곳 TOP 3
-              </h2>
-              <span className="font-data text-xs font-medium text-[#6C727E]">
-                총 {diagnosis.citations.totalCount}건
-              </span>
-            </div>
-            <p className="mt-1.5 text-xs leading-relaxed text-[#6C727E]">
-              AI가 이 동네를 추천할 때 주로 찾아본 채널이에요.
-            </p>
-            {diagnosis.citations.topChannels.length > 0 ? (
-              <div className="mt-3 space-y-3">
-                {diagnosis.citations.topChannels.slice(0, 3).map((ch) => (
-                  <div key={ch.channel} className="space-y-1">
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="font-semibold text-[#14161A]">
-                        {ch.labelKo}
-                      </span>
-                      <span className="font-data font-bold text-[#14161A]">
-                        {ch.sharePct.toFixed(1)}% ({ch.count})
-                      </span>
-                    </div>
-                    <div className="h-2 w-full overflow-hidden rounded-full bg-[#EFECE5]">
-                      <div
-                        className="h-full rounded-full bg-[#244A70]"
-                        style={{ width: `${Math.max(4, ch.sharePct)}%` }}
-                      />
-                    </div>
-                  </div>
-                ))}
+                <div className="flex flex-wrap items-center gap-3 text-xs">
+                  <a
+                    href="#ai-matrix"
+                    className="font-semibold text-[#244A70] underline"
+                  >
+                    AI 6곳 비교표에서 위치 보기 ↓
+                  </a>
+                  <Link
+                    href={reportHref}
+                    prefetch={false}
+                    className="font-semibold text-[#14161A] underline"
+                  >
+                    이 결과로 1장 리포트 인쇄 →
+                  </Link>
+                </div>
+              </div>
+            ) : shopSummary.status === "not_found" ? (
+              <div
+                role="status"
+                className="space-y-2.5 rounded-lg border border-[#EED3AC] bg-[#FDF6EC] p-4"
+              >
+                <span className="inline-block rounded bg-[#B86E14] px-2 py-0.5 text-[11px] font-bold text-white">
+                  상위 추천 미노출
+                </span>
+                <p className="text-base font-bold leading-snug text-[#14161A]">
+                  {shopSummary.headlineKo}
+                </p>
+                <p className="text-xs leading-relaxed text-[#6E420A]">
+                  {shopSummary.detailKo}
+                </p>
+                <div className="pt-1">
+                  <a
+                    href="#action-plan"
+                    className="text-xs font-bold text-[#14161A] underline"
+                  >
+                    아래 맞춤 실행 전략 전체 보기 ↓
+                  </a>
+                </div>
               </div>
             ) : (
-              <p className="mt-4 text-xs text-[#6C727E]">
-                이번 조사에서는 AI가 참고한 출처 링크가 집계되지 않았어요.
-              </p>
+              <div className="space-y-3 rounded-lg border border-[#E4E0D8] bg-[#FAF8F4] p-4">
+                <p className="text-base font-bold leading-snug text-[#14161A]">
+                  {shopSummary.headlineKo}
+                </p>
+                <p className="text-xs leading-relaxed text-[#4A505A]">
+                  {shopSummary.detailKo}
+                </p>
+                <p className="text-xs font-medium text-[#244A70]">
+                  오른쪽 입력창에 우리 가게 이름을 적으면 해외 AI와 네이버 AI
+                  노출 여부를 바로 확인해 드려요.
+                </p>
+              </div>
             )}
+          </div>
+
+          {/* Right: #1 First Priority Action Highlight */}
+          <div className="flex min-w-0 flex-col justify-between bg-[#FAF8F4]/70 p-5 sm:p-6">
+            <div>
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="text-sm font-bold text-[#14161A]">
+                  지금 가장 먼저 할 일 (1순위)
+                </h2>
+                {firstAction && firstActionStyle ? (
+                  <span
+                    className={`rounded px-2 py-0.5 text-[11px] font-bold ${firstActionStyle.badgeClass}`}
+                  >
+                    {firstAction.badgeKo}
+                  </span>
+                ) : null}
+              </div>
+
+              {firstAction ? (
+                <div className="mt-3 space-y-2.5">
+                  <p className="text-base font-bold leading-snug text-[#14161A]">
+                    {firstAction.title}
+                  </p>
+                  <p className="text-xs leading-relaxed text-[#4A505A]">
+                    {firstAction.rationale}
+                  </p>
+                  {firstAction.actions[0] ? (
+                    <div className="flex items-start gap-2 rounded-lg border border-[#E4E0D8] bg-white p-3 text-xs leading-relaxed text-[#14161A]">
+                      <svg
+                        viewBox="0 0 16 16"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#0F6E66]"
+                        aria-hidden="true"
+                      >
+                        <path
+                          d="m3.5 8.5 3 3 6-6.5"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                      </svg>
+                      <span className="font-medium">{firstAction.actions[0]}</span>
+                    </div>
+                  ) : null}
+                </div>
+              ) : (
+                <p className="mt-3 text-xs text-[#6C727E]">
+                  실행 과제 데이터를 준비하고 있어요.
+                </p>
+              )}
+            </div>
+
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#E4E0D8] pt-3 text-xs">
+              <a
+                href="#action-plan"
+                className="font-semibold text-[#14161A] underline"
+              >
+                전체 실행 전략 {diagnosis.prescriptions.length}건 보기 ↓
+              </a>
+              <Link
+                href={reportHref}
+                prefetch={false}
+                className="font-semibold text-[#244A70] underline"
+              >
+                30일 체크리스트 인쇄
+              </Link>
+            </div>
           </div>
         </section>
 
-        {/* Global (4) vs Naver (2) AI Recommendation Matrix */}
-        <section className="min-w-0 rounded-xl border border-[#E4E0D8] bg-white p-5 sm:p-6">
+        {/* 2. ACTIONABLE AI VISIBILITY STRATEGY PLAN (Moved Above Matrix) */}
+        <section
+          id="action-plan"
+          className="scroll-mt-24 min-w-0 rounded-xl border border-[#D8D3C8] bg-white p-5 sm:p-6"
+        >
+          <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
+            <div>
+              <h2 className="text-lg font-bold tracking-[-0.015em] text-[#14161A]">
+                지금 바로 실행할 AI 노출 전략 ({diagnosis.prescriptions.length}건)
+              </h2>
+              <p className="mt-0.5 text-xs text-[#6C727E]">
+                이 상권의 실제 AI 추천과 참고 출처 데이터를 분석해 우선순위가 높은
+                순서대로 정리했어요.
+              </p>
+            </div>
+            <Link
+              href={reportHref}
+              prefetch={false}
+              className="text-xs font-semibold text-[#244A70] underline"
+            >
+              A4 1장 체크리스트로 인쇄하기
+            </Link>
+          </div>
+
+          <div className="mt-4 grid gap-4 lg:grid-cols-3">
+            {diagnosis.prescriptions.map((item, idx) => {
+              const pStyle = getPriorityStyle(item.priority);
+              return (
+                <article
+                  key={item.id}
+                  className={`flex min-w-0 flex-col justify-between rounded-xl border p-4 ${pStyle.cardClass}`}
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2 border-b border-[#EFECE5] pb-2.5">
+                      <div className="flex items-center gap-2">
+                        <span
+                          className={`rounded border px-1.5 py-0.5 text-[11px] font-bold ${pStyle.indexClass}`}
+                        >
+                          우선 과제 {idx + 1}
+                        </span>
+                        <span
+                          className={`rounded px-2 py-0.5 text-[11px] font-bold ${pStyle.badgeClass}`}
+                        >
+                          {item.badgeKo}
+                        </span>
+                      </div>
+                      <span className="font-data text-[11px] font-medium text-[#6C727E]">
+                        {item.isFallback ? "추가 제안" : `규칙 ${item.ruleId}`}
+                      </span>
+                    </div>
+
+                    <h3 className="mt-3 text-[15px] font-bold leading-snug text-[#14161A]">
+                      {item.title}
+                    </h3>
+                    <p className="mt-1.5 text-xs leading-relaxed text-[#4A505A]">
+                      {item.rationale}
+                    </p>
+
+                    <ul className="mt-3 space-y-2 border-t border-[#EFECE5] pt-3 text-xs leading-relaxed text-[#14161A]">
+                      {item.actions.map((action) => (
+                        <li key={action} className="flex items-start gap-2">
+                          <svg
+                            viewBox="0 0 16 16"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#0F6E66]"
+                            aria-hidden="true"
+                          >
+                            <path
+                              d="m3.5 8.5 3 3 6-6.5"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                            />
+                          </svg>
+                          <span>{action}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  {item.exampleQuestions.length > 0 ? (
+                    <div className="mt-3.5 border-t border-[#EFECE5] pt-2.5">
+                      <p className="text-[10px] font-semibold text-[#6C727E]">
+                        손님이 실제로 묻는 질문
+                      </p>
+                      <div className="mt-1 flex flex-wrap gap-1">
+                        {item.exampleQuestions.map((q) => (
+                          <span
+                            key={q}
+                            className="rounded border border-[#E4E0D8] bg-white px-2 py-0.5 text-[11px] font-medium text-[#343A44]"
+                          >
+                            &ldquo;{q}&rdquo;
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  ) : null}
+                </article>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* 3. AI 6-MODEL COMPARISON MATRIX */}
+        <section
+          id="ai-matrix"
+          className="scroll-mt-24 min-w-0 rounded-xl border border-[#E4E0D8] bg-white p-5 sm:p-6"
+        >
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <h2 className="text-lg font-bold tracking-[-0.015em] text-[#14161A]">
@@ -376,24 +579,6 @@ export function DiagnoseClient({ data, meta }: DiagnoseClientProps) {
               />
             </div>
           </div>
-
-          {isBrandNotFound ? (
-            <div
-              role="status"
-              className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#EED3AC] bg-[#FDF6EC] px-4 py-3 text-sm text-[#7D490B]"
-            >
-              <p className="font-medium">
-                &ldquo;{brandQuery.trim()}&rdquo;은 아직 상위 추천 목록에 없어요.
-                아래 맞춤 실행 전략부터 적용해 AI가 참고할 정보를 채워 보세요.
-              </p>
-              <a
-                href="#action-plan"
-                className="shrink-0 text-xs font-bold text-[#14161A] underline"
-              >
-                실행 전략 보기
-              </a>
-            </div>
-          ) : null}
 
           <div className="scroll-x-clean mt-4 overflow-x-auto rounded-lg border border-[#E4E0D8]">
             <table className="min-w-full border-collapse text-sm">
@@ -486,7 +671,10 @@ export function DiagnoseClient({ data, meta }: DiagnoseClientProps) {
                           <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded bg-[#F1EFE9] font-data text-[11px] font-bold text-[#4A505A]">
                             {entity.rank}
                           </span>
-                          <span className="truncate font-semibold" title={entity.name}>
+                          <span
+                            className="truncate font-semibold"
+                            title={entity.name}
+                          >
                             {entity.name}
                           </span>
                         </div>
@@ -551,113 +739,154 @@ export function DiagnoseClient({ data, meta }: DiagnoseClientProps) {
           </div>
         </section>
 
-        {/* Actionable AI Visibility Strategy Plan (Full-Width Structured Cards, Zero Left-Bar Hack) */}
-        <section
-          id="action-plan"
-          className="min-w-0 rounded-xl border border-[#D8D3C8] bg-white p-5 sm:p-6"
-        >
-          <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
-            <div>
-              <h2 className="text-lg font-bold tracking-[-0.015em] text-[#14161A]">
-                지금 바로 실행할 AI 노출 전략 ({diagnosis.prescriptions.length}건)
-              </h2>
-              <p className="mt-0.5 text-xs text-[#6C727E]">
-                이 상권의 실제 AI 추천과 참고 출처 데이터를 분석해 우선순위가 높은
-                순서대로 정리했어요.
-              </p>
-            </div>
-            <Link
-              href={`/report/${encodeURIComponent(diagnosisKey)}`}
-              prefetch={false}
-              className="text-xs font-semibold text-[#244A70] underline"
-            >
-              A4 1장 체크리스트로 인쇄하기
-            </Link>
-          </div>
-
-          <div className="mt-4 grid gap-4 lg:grid-cols-3">
-            {diagnosis.prescriptions.map((item, idx) => {
-              const pStyle = getPriorityStyle(item.priority);
-              return (
-                <article
-                  key={item.id}
-                  className={`flex min-w-0 flex-col justify-between rounded-xl border p-4 ${pStyle.cardClass}`}
+        {/* 4. DEEP EVIDENCE: 3 Core District KPIs */}
+        <section className="space-y-3">
+          <h2 className="text-base font-bold tracking-[-0.015em] text-[#14161A]">
+            상권 핵심 지표 3가지
+          </h2>
+          <div className="grid divide-y divide-[#E4E0D8] overflow-hidden rounded-xl border border-[#D8D3C8] bg-white md:grid-cols-3 md:divide-x md:divide-y-0">
+            {/* KPI 1: Divergence */}
+            <div className="min-w-0 p-5">
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="text-xs font-bold text-[#4A505A]">
+                  AI 추천 차이
+                </h3>
+                <span
+                  className={`rounded border px-2 py-0.5 text-[11px] font-bold ${divStyle.badgeClass}`}
                 >
-                  <div>
-                    <div className="flex items-center justify-between gap-2 border-b border-[#EFECE5] pb-2.5">
-                      <div className="flex items-center gap-2">
-                        <span
-                          className={`rounded border px-1.5 py-0.5 text-[11px] font-bold ${pStyle.indexClass}`}
-                        >
-                          우선 과제 {idx + 1}
-                        </span>
-                        <span
-                          className={`rounded px-2 py-0.5 text-[11px] font-bold ${pStyle.badgeClass}`}
-                        >
-                          {item.badgeKo}
-                        </span>
-                      </div>
-                      <span className="font-data text-[11px] font-medium text-[#6C727E]">
-                        {item.isFallback ? "추가 제안" : `규칙 ${item.ruleId}`}
+                  {diagnosis.divergence.labelKo}
+                </span>
+              </div>
+              <p className="mt-2 font-data text-4xl font-bold tracking-tight text-[#14161A]">
+                {diagnosis.divergence.score}
+                <span className="ml-1 text-sm font-normal text-[#6C727E]">
+                  /100
+                </span>
+              </p>
+              <p className="mt-1.5 text-xs leading-relaxed text-[#6C727E]">
+                {diagnosis.divergence.badgeText ??
+                  "해외 AI와 네이버 AI가 추천하는 곳이 얼마나 다른지 보여줘요. 점수가 높을수록 한쪽 AI만 챙기면 손해예요."}
+              </p>
+              <div className="mt-3.5 grid grid-cols-2 gap-3 border-t border-[#EFECE5] pt-3 text-xs">
+                <div className="min-w-0">
+                  <p className="text-[11px] font-bold text-[#244A70]">
+                    ChatGPT·Gemini 등 1위
+                  </p>
+                  <p className="mt-0.5 truncate font-semibold text-[#14161A]">
+                    {diagnosis.divergence.globalTop5[0]?.name ?? "-"}
+                  </p>
+                </div>
+                <div className="min-w-0">
+                  <p className="text-[11px] font-bold text-[#0F6E66]">
+                    네이버 AI 1위
+                  </p>
+                  <p className="mt-0.5 truncate font-semibold text-[#14161A]">
+                    {diagnosis.divergence.domesticTop5[0]?.name ?? "-"}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* KPI 2: Opportunity */}
+            <div className="min-w-0 p-5">
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="text-xs font-bold text-[#4A505A]">
+                  공략 기회 점수
+                </h3>
+                <span
+                  className={`rounded border px-2 py-0.5 font-data text-[11px] font-bold ${oppStyle.badgeClass}`}
+                >
+                  {diagnosis.opportunity.grade}등급
+                </span>
+              </div>
+              <p className="mt-2 font-data text-4xl font-bold tracking-tight text-[#14161A]">
+                {diagnosis.opportunity.score}
+                <span className="ml-1 text-sm font-normal text-[#6C727E]">
+                  /100
+                </span>
+              </p>
+              <p className="mt-1.5 text-xs leading-relaxed text-[#6C727E]">
+                지금 도전했을 때 추천 순위에 오르기 얼마나 쉬운지 보여줘요.
+                등급이 높을수록 빈틈이 커요.
+              </p>
+              <div className="mt-3.5 space-y-2 border-t border-[#EFECE5] pt-3 text-xs">
+                {[
+                  {
+                    label: "1~2위 격차(역전 여지) 40%",
+                    value: diagnosis.opportunity.components.ciOverlapScore,
+                  },
+                  {
+                    label: "AI별 1위 엇갈림 35%",
+                    value: diagnosis.opportunity.components.volatilityScore,
+                  },
+                  {
+                    label: "상위 쏠림이 적은 정도 25%",
+                    value: diagnosis.opportunity.components.fragmentationScore,
+                  },
+                ].map((sub) => (
+                  <div key={sub.label} className="space-y-0.5">
+                    <div className="flex justify-between text-[11px] text-[#4A505A]">
+                      <span>{sub.label}</span>
+                      <span className="font-data font-bold text-[#14161A]">
+                        {sub.value}
                       </span>
                     </div>
-
-                    <h3 className="mt-3 text-[15px] font-bold leading-snug text-[#14161A]">
-                      {item.title}
-                    </h3>
-                    <p className="mt-1.5 text-xs leading-relaxed text-[#4A505A]">
-                      {item.rationale}
-                    </p>
-
-                    <ul className="mt-3 space-y-2 border-t border-[#EFECE5] pt-3 text-xs leading-relaxed text-[#14161A]">
-                      {item.actions.map((action) => (
-                        <li key={action} className="flex items-start gap-2">
-                          <svg
-                            viewBox="0 0 16 16"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2"
-                            className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#0F6E66]"
-                            aria-hidden="true"
-                          >
-                            <path
-                              d="m3.5 8.5 3 3 6-6.5"
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                            />
-                          </svg>
-                          <span>{action}</span>
-                        </li>
-                      ))}
-                    </ul>
+                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#EFECE5]">
+                      <div
+                        className={`h-full rounded-full ${oppStyle.barClass}`}
+                        style={{ width: `${sub.value}%` }}
+                      />
+                    </div>
                   </div>
+                ))}
+              </div>
+            </div>
 
-                  {item.exampleQuestions.length > 0 ? (
-                    <div className="mt-3.5 border-t border-[#EFECE5] pt-2.5">
-                      <p className="text-[10px] font-semibold text-[#6C727E]">
-                        손님이 실제로 묻는 질문
-                      </p>
-                      <div className="mt-1 flex flex-wrap gap-1">
-                        {item.exampleQuestions.map((q) => (
-                          <span
-                            key={q}
-                            className="rounded border border-[#E4E0D8] bg-white px-2 py-0.5 text-[11px] font-medium text-[#343A44]"
-                          >
-                            &ldquo;{q}&rdquo;
-                          </span>
-                        ))}
+            {/* KPI 3: Top Citation Channels */}
+            <div className="min-w-0 p-5">
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="text-xs font-bold text-[#4A505A]">
+                  AI가 가장 많이 참고한 곳 TOP 3
+                </h3>
+                <span className="font-data text-xs font-medium text-[#6C727E]">
+                  총 {diagnosis.citations.totalCount}건
+                </span>
+              </div>
+              <p className="mt-1.5 text-xs leading-relaxed text-[#6C727E]">
+                AI가 이 동네를 추천할 때 주로 찾아본 채널이에요.
+              </p>
+              {diagnosis.citations.topChannels.length > 0 ? (
+                <div className="mt-3 space-y-3">
+                  {diagnosis.citations.topChannels.slice(0, 3).map((ch) => (
+                    <div key={ch.channel} className="space-y-1">
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="font-semibold text-[#14161A]">
+                          {ch.labelKo}
+                        </span>
+                        <span className="font-data font-bold text-[#14161A]">
+                          {ch.sharePct.toFixed(1)}% ({ch.count})
+                        </span>
+                      </div>
+                      <div className="h-2 w-full overflow-hidden rounded-full bg-[#EFECE5]">
+                        <div
+                          className="h-full rounded-full bg-[#244A70]"
+                          style={{ width: `${Math.max(4, ch.sharePct)}%` }}
+                        />
                       </div>
                     </div>
-                  ) : null}
-                </article>
-              );
-            })}
+                  ))}
+                </div>
+              ) : (
+                <p className="mt-4 text-xs text-[#6C727E]">
+                  이번 조사에서는 AI가 참고한 출처 링크가 집계되지 않았어요.
+                </p>
+              )}
+            </div>
           </div>
         </section>
 
-        {/* Balanced Citation Evidence Sheet: Channel Distribution + Hairline-Ruled URL Index */}
+        {/* Balanced Citation Evidence Sheet */}
         <section className="overflow-hidden rounded-xl border border-[#E4E0D8] bg-white">
-          {/* Top band: Channel Distribution */}
           <div className="border-b border-[#E4E0D8] p-5 sm:p-6">
             <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
               <h2 className="text-base font-bold text-[#14161A]">
@@ -711,16 +940,15 @@ export function DiagnoseClient({ data, meta }: DiagnoseClientProps) {
             )}
           </div>
 
-          {/* Bottom band: Flat Hairline-Ruled 2-Column Cited URL Index */}
           <div className="p-5 sm:p-6">
             <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
               <h3 className="text-sm font-bold text-[#14161A]">
-                AI가 실제로 참고한 웹페이지 (상위 {diagnosis.topCitedUrls?.length ?? 0}
-                건)
+                AI가 실제로 참고한 웹페이지 (상위{" "}
+                {diagnosis.topCitedUrls?.length ?? 0}건)
               </h3>
               <p className="text-xs text-[#6C727E]">
-                위 비율은 사이트(도메인) 기준이고, 아래 목록은 실제 참고된
-                개별 페이지예요.
+                위 비율은 사이트(도메인) 기준이고, 아래 목록은 실제 참고된 개별
+                페이지예요.
               </p>
             </div>
 

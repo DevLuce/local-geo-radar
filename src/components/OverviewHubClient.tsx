@@ -6,7 +6,7 @@ import {
   KoreaLocalMap,
   type MapMetricMode,
 } from "@/components/KoreaLocalMap";
-import { RegionIndustrySearch } from "@/components/RegionIndustrySearch";
+import { QuickShopCheckBar } from "@/components/QuickShopCheckBar";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import {
@@ -155,53 +155,70 @@ export function OverviewHubClient({
       <SiteHeader
         weekStart={overview.weekStart ?? meta.weekStart}
         activePath="/"
-        searchSlot={
-          <RegionIndustrySearch
-            regions={meta.regions}
-            availableIndustries={meta.availableIndustries}
-            featuredIndustryKeys={meta.featuredIndustries.map((f) => f.key)}
-          />
-        }
       />
 
-      <main className="mx-auto w-full max-w-7xl flex-1 space-y-6 px-4 py-6 sm:px-6">
-        {/* Editorial Masthead Directly on Paper Ground (No Kicker, No Outer Card) */}
-        <section className="space-y-4 border-b border-[#DCD7CD] pb-5">
-          <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
-            <div className="space-y-1.5">
-              <h1 className="text-2xl font-bold tracking-[-0.025em] text-[#14161A] sm:text-[30px] sm:leading-tight">
-                우리 동네, 해외 AI와 네이버 AI가 추천하는 곳이 다릅니다
-              </h1>
-              <p className="max-w-2xl text-sm leading-relaxed text-[#4A505A]">
-                ChatGPT·Gemini 같은 해외 AI와 네이버 AI가 우리 동네에서 어디를
-                추천하는지 지도에서 비교하고, 우리 가게가 먼저 추천받으려면
-                무엇을 해야 하는지 바로 확인해 보세요.
+      <main className="mx-auto w-full max-w-7xl flex-1 space-y-8 px-4 py-6 sm:px-6">
+        {/* Top Action Hero: 3-Second Shop Check Bar */}
+        <section className="space-y-4 border-b border-[#DCD7CD] pb-6">
+          <div className="space-y-1.5">
+            <h1 className="text-2xl font-bold tracking-[-0.025em] text-[#14161A] sm:text-[32px] sm:leading-tight">
+              우리 동네에서 AI가 우리 가게를 추천할까요?
+            </h1>
+            <p className="max-w-2xl text-sm leading-relaxed text-[#4A505A]">
+              동네와 업종만 고르면 ChatGPT·Gemini 같은 해외 AI와 네이버 AI가
+              어디를 추천하는지 3초 만에 확인하고, 바로 실행할 노출 전략까지
+              알려드려요.
+            </p>
+          </div>
+
+          <QuickShopCheckBar
+            regions={meta.regions}
+            availableIndustries={meta.availableIndustries}
+            featuredIndustries={meta.featuredIndustries}
+          />
+        </section>
+
+        {activeNotice ? (
+          <div
+            role="status"
+            className="rounded-lg border border-[#EED3AC] bg-[#FDF6EC] px-4 py-3 text-sm text-[#7D490B]"
+          >
+            {activeNotice}
+          </div>
+        ) : null}
+
+        {fetchError ? (
+          <div
+            role="alert"
+            className="rounded-lg border border-[#F2C3BF] bg-[#FDF2F1] px-4 py-3 text-sm text-[#A82721]"
+          >
+            {fetchError}
+          </div>
+        ) : null}
+
+        {/* National KOSTAT Map Exploration Section */}
+        <section className="space-y-4">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <h2 className="text-lg font-bold tracking-[-0.02em] text-[#14161A] sm:text-xl">
+                전국 주요 상권, 지도로 한눈에 둘러보기
+              </h2>
+              <p className="mt-0.5 text-xs text-[#6C727E]">
+                대표 8개 업종을 바꿔 가며 지역별 AI 추천 차이와 공략 기회를
+                비교해 보세요.
               </p>
             </div>
-
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#4A505A]">
-              <span className="font-data">
-                전국{" "}
-                <strong className="font-semibold text-[#14161A]">
-                  {meta.activeRegionCount}
-                </strong>
-                개 지역 ·{" "}
-                <strong className="font-semibold text-[#14161A]">
-                  {meta.totalRegionalPairs.toLocaleString("ko-KR")}
-                </strong>
-                개 상권
-              </span>
-              <span className="hidden text-[#C8C3B8] sm:inline" aria-hidden="true">
-                |
-              </span>
-              <span className="font-data">
-                주요{" "}
-                <strong className="font-semibold text-[#14161A]">
-                  {overview.sampleSize}개
-                </strong>{" "}
-                상권 비교 (전체 {overview.totalAvailableRegions}개 지역 중)
-              </span>
-            </div>
+            <p className="font-data text-xs text-[#4A505A]">
+              전국{" "}
+              <strong className="font-semibold text-[#14161A]">
+                {meta.activeRegionCount}
+              </strong>
+              개 지역 ·{" "}
+              <strong className="font-semibold text-[#14161A]">
+                {meta.totalRegionalPairs.toLocaleString("ko-KR")}
+              </strong>
+              개 상권
+            </p>
           </div>
 
           {/* Single-Row Scrollable Segmented Industry Selector */}
@@ -241,40 +258,21 @@ export function OverviewHubClient({
               );
             })}
           </div>
-        </section>
 
-        {activeNotice ? (
-          <div
-            role="status"
-            className="rounded-lg border border-[#EED3AC] bg-[#FDF6EC] px-4 py-3 text-sm text-[#7D490B]"
-          >
-            {activeNotice}
-          </div>
-        ) : null}
-
-        {fetchError ? (
-          <div
-            role="alert"
-            className="rounded-lg border border-[#F2C3BF] bg-[#FDF2F1] px-4 py-3 text-sm text-[#A82721]"
-          >
-            {fetchError}
-          </div>
-        ) : null}
-
-        {/* Main 2-Column Workspace: Map/List + Selected District Summary Sheet */}
-        <section className="grid items-start gap-6 xl:grid-cols-[minmax(0,1.42fr)_minmax(0,0.98fr)]">
-          {/* Left: Map / List Sheet */}
-          <div className="min-w-0 rounded-xl border border-[#E4E0D8] bg-white p-4 sm:p-5">
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h2 className="text-base font-bold tracking-[-0.015em] text-[#14161A]">
-                  {overview.industry.nameKo} AI 추천 지도
-                </h2>
-                <p className="mt-0.5 text-xs text-[#6C727E] tabular-nums">
-                  주요 {overview.sampleSize}개 상권 비교 (전체{" "}
-                  {overview.totalAvailableRegions}개 지역 중)
-                </p>
-              </div>
+          {/* Main 2-Column Workspace: Map/List + Selected District Summary Sheet */}
+          <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1.42fr)_minmax(0,0.98fr)]">
+            {/* Left: Map / List Sheet */}
+            <div className="min-w-0 rounded-xl border border-[#E4E0D8] bg-white p-4 sm:p-5">
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h3 className="text-base font-bold tracking-[-0.015em] text-[#14161A]">
+                    {overview.industry.nameKo} AI 추천 지도
+                  </h3>
+                  <p className="mt-0.5 text-xs text-[#6C727E] tabular-nums">
+                    주요 {overview.sampleSize}개 상권 비교 (전체{" "}
+                    {overview.totalAvailableRegions}개 지역 중)
+                  </p>
+                </div>
 
               <div className="flex flex-wrap items-center gap-2">
                 <div
@@ -416,9 +414,9 @@ export function OverviewHubClient({
                 {/* Header */}
                 <div className="flex items-start justify-between gap-3 px-5 py-4">
                   <div className="min-w-0">
-                    <h2 className="text-xl font-bold tracking-[-0.02em] text-[#14161A]">
+                    <h3 className="text-xl font-bold tracking-[-0.02em] text-[#14161A]">
                       {selectedItem.regionName} · {selectedItem.industryName}
-                    </h2>
+                    </h3>
                     <p className="mt-1 text-xs text-[#6C727E]">
                       {selectedItem.macroRegionLabelKo} 권역 · AI가 언급한 곳{" "}
                       <span className="font-data font-semibold text-[#14161A]">
@@ -570,7 +568,7 @@ export function OverviewHubClient({
                       prefetch={false}
                       className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-[#14161A] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#2B3038]"
                     >
-                      <span>상세 진단과 실행 전략</span>
+                      <span>이 상권 자세히 보기</span>
                       <svg
                         viewBox="0 0 16 16"
                         fill="none"
@@ -591,7 +589,7 @@ export function OverviewHubClient({
                       prefetch={false}
                       className="inline-flex items-center justify-center rounded-lg border border-[#D8D3C8] bg-white px-4 py-2.5 text-sm font-semibold text-[#14161A] transition-colors hover:bg-[#F7F5F0]"
                     >
-                      1페이지 리포트
+                      1장 리포트 인쇄
                     </Link>
                   </div>
 
@@ -622,6 +620,7 @@ export function OverviewHubClient({
               </div>
             )}
           </aside>
+          </div>
         </section>
 
         {/* Bottom Editorial TOP 5 Ledger (Single Crisp 2-Column Sheet) */}
