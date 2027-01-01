@@ -126,7 +126,7 @@ export function RegionIndustrySearch({
           fill="none"
           stroke="currentColor"
           strokeWidth="1.75"
-          className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6C727E]"
+          className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8B95A1]"
           aria-hidden="true"
         >
           <circle cx="8.75" cy="8.75" r="5.5" />
@@ -171,7 +171,7 @@ export function RegionIndustrySearch({
           aria-expanded={open && query.trim().length > 0}
           aria-controls="region-industry-search-listbox"
           aria-autocomplete="list"
-          className="w-full rounded-lg border border-[#D8D3C8] bg-[#F7F5F0] py-2 pl-9 pr-3 text-sm text-[#14161A] placeholder:text-[#6C727E] transition-colors focus:border-[#14161A] focus:bg-white focus:outline-none"
+          className="w-full rounded-xl border border-[#E5E8EB] bg-[#F2F4F7] py-2.5 pl-10 pr-3.5 text-sm text-[#191F28] placeholder:text-[#8B95A1] transition-colors focus:border-[#2563EB] focus:bg-white focus:outline-none"
         />
       </div>
 
@@ -179,10 +179,10 @@ export function RegionIndustrySearch({
         <ul
           id="region-industry-search-listbox"
           role="listbox"
-          className="absolute left-0 right-0 top-full z-40 mt-1.5 max-h-80 overflow-y-auto rounded-lg border border-[#D8D3C8] bg-white py-1 shadow-[0_10px_28px_-10px_rgba(20,22,26,0.18)]"
+          className="absolute left-0 right-0 top-full z-40 mt-2 max-h-80 overflow-y-auto rounded-2xl bg-white py-1.5 shadow-[0_12px_32px_-8px_rgba(15,23,42,0.16)]"
         >
           {suggestions.length === 0 ? (
-            <li className="px-3.5 py-3 text-xs leading-relaxed text-[#6C727E]">
+            <li className="px-4 py-3 text-xs leading-relaxed text-[#6B7684]">
               찾는 지역이나 업종이 없어요. &ldquo;강남 치과&rdquo;처럼 동네와
               업종을 띄어 써서 다시 검색해 보세요. (75개 지역 · 91개 업종 지원)
             </li>
@@ -200,17 +200,17 @@ export function RegionIndustrySearch({
                     navigateTo(item.diagnosisKey);
                   }}
                   onMouseEnter={() => setActiveIndex(idx)}
-                  className={`flex w-full items-center justify-between px-3.5 py-2 text-left text-sm transition-colors ${
+                  className={`flex w-full items-center justify-between px-4 py-2.5 text-left text-sm transition-colors ${
                     idx === activeIndex
-                      ? "bg-[#14161A] text-white"
-                      : "text-[#14161A] hover:bg-[#F7F5F0]"
+                      ? "bg-[#EFF6FF] text-[#1D4ED8]"
+                      : "text-[#191F28] hover:bg-[#F6F8FB]"
                   }`}
                 >
                   <span className="font-medium">
                     {item.regionName}{" "}
                     <span
                       className={
-                        idx === activeIndex ? "text-[#9CA3AF]" : "text-[#A39E93]"
+                        idx === activeIndex ? "text-[#93C5FD]" : "text-[#CBD5E1]"
                       }
                     >
                       ·
@@ -218,8 +218,8 @@ export function RegionIndustrySearch({
                     {item.industryName}
                   </span>
                   <span
-                    className={`text-xs font-medium ${
-                      idx === activeIndex ? "text-[#D1D5DB]" : "text-[#6C727E]"
+                    className={`text-xs font-semibold ${
+                      idx === activeIndex ? "text-[#2563EB]" : "text-[#6B7684]"
                     }`}
                   >
                     진단 보기

@@ -46,17 +46,17 @@ export default async function ReportPage({
         : "리포트 데이터를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.";
 
     return (
-      <div className="flex min-h-screen flex-col bg-[#F7F5F0]">
+      <div className="flex min-h-screen flex-col bg-[#F6F8FB]">
         <SiteHeader activePath="/report" />
         <main className="mx-auto flex w-full max-w-2xl flex-1 items-center px-4 py-16">
-          <div className="w-full space-y-4 rounded-xl border border-[#D8D3C8] bg-white p-6">
-            <h1 className="text-xl font-bold text-[#14161A]">
+          <div className="w-full space-y-4 rounded-2xl border border-[#E5E8EB] bg-white p-7">
+            <h1 className="text-xl font-bold text-[#191F28]">
               1페이지 리포트를 만들지 못했어요
             </h1>
-            <p className="text-sm text-[#4A505A]">{message}</p>
+            <p className="text-sm text-[#4E5968]">{message}</p>
             <Link
               href="/"
-              className="inline-block rounded-lg bg-[#14161A] px-4 py-2 text-sm font-semibold text-white hover:bg-[#2B3038]"
+              className="inline-block rounded-xl bg-[#2563EB] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#1D4ED8]"
             >
               지도로 돌아가기
             </Link>

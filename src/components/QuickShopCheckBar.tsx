@@ -166,17 +166,17 @@ export function QuickShopCheckBar({
   };
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-3.5">
       <form
         onSubmit={handleSubmit}
         aria-label="3초 내 가게 AI 추천 진단"
-        className="rounded-xl border border-[#D8D3C8] bg-white p-3.5 shadow-[0_12px_30px_-24px_rgba(20,22,26,0.35)] sm:p-4"
+        className="rounded-2xl bg-white p-4 shadow-[0_6px_24px_-10px_rgba(15,23,42,0.1)] sm:p-5"
       >
-        <div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.25fr)_auto] md:items-end">
+        <div className="grid gap-3.5 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.25fr)_auto] md:items-end">
           <div className="min-w-0">
             <label
               htmlFor="quick-region-select"
-              className="mb-1 block text-xs font-semibold text-[#4A505A]"
+              className="mb-1.5 block text-xs font-semibold text-[#4E5968]"
             >
               동네 선택 ({regions.length}개 지역)
             </label>
@@ -184,7 +184,7 @@ export function QuickShopCheckBar({
               id="quick-region-select"
               value={selectedRegion?.slug ?? ""}
               onChange={(e) => handleRegionChange(e.target.value)}
-              className="h-11 w-full rounded-lg border border-[#D8D3C8] bg-[#F7F5F0] px-3 text-sm font-medium text-[#14161A] transition-colors focus:border-[#14161A] focus:bg-white focus:outline-none"
+              className="h-12 w-full rounded-xl border border-transparent bg-[#F2F4F7] px-3.5 text-sm font-medium text-[#191F28] transition-colors focus:border-[#2563EB] focus:bg-white focus:outline-none"
             >
               {groupedRegions.map((group) => (
                 <optgroup key={group.label} label={group.label}>
@@ -201,7 +201,7 @@ export function QuickShopCheckBar({
           <div className="min-w-0">
             <label
               htmlFor="quick-industry-select"
-              className="mb-1 block text-xs font-semibold text-[#4A505A]"
+              className="mb-1.5 block text-xs font-semibold text-[#4E5968]"
             >
               업종 선택 ({industriesForRegion.length}개 지원)
             </label>
@@ -209,7 +209,7 @@ export function QuickShopCheckBar({
               id="quick-industry-select"
               value={effectiveIndustryKey}
               onChange={(e) => setIndustryKey(e.target.value)}
-              className="h-11 w-full rounded-lg border border-[#D8D3C8] bg-[#F7F5F0] px-3 text-sm font-medium text-[#14161A] transition-colors focus:border-[#14161A] focus:bg-white focus:outline-none"
+              className="h-12 w-full rounded-xl border border-transparent bg-[#F2F4F7] px-3.5 text-sm font-medium text-[#191F28] transition-colors focus:border-[#2563EB] focus:bg-white focus:outline-none"
             >
               {industriesForRegion.map((ind) => (
                 <option key={ind.key} value={ind.key}>
@@ -222,10 +222,10 @@ export function QuickShopCheckBar({
           <div className="min-w-0">
             <label
               htmlFor="quick-shop-input"
-              className="mb-1 block text-xs font-semibold text-[#4A505A]"
+              className="mb-1.5 block text-xs font-semibold text-[#4E5968]"
             >
               우리 가게 이름{" "}
-              <span className="font-normal text-[#6C727E]">(선택)</span>
+              <span className="font-normal text-[#8B95A1]">(선택)</span>
             </label>
             <input
               id="quick-shop-input"
@@ -234,21 +234,21 @@ export function QuickShopCheckBar({
               onChange={(e) => setShopName(e.target.value)}
               placeholder="예: 강남레옹치과 · 비워둬도 확인 가능"
               autoComplete="off"
-              className="h-11 w-full rounded-lg border border-[#D8D3C8] bg-[#F7F5F0] px-3 text-sm text-[#14161A] placeholder:text-[#6C727E] transition-colors focus:border-[#14161A] focus:bg-white focus:outline-none"
+              className="h-12 w-full rounded-xl border border-transparent bg-[#F2F4F7] px-3.5 text-sm text-[#191F28] placeholder:text-[#8B95A1] transition-colors focus:border-[#2563EB] focus:bg-white focus:outline-none"
             />
           </div>
 
           <button
             type="submit"
             disabled={!selectedRegion || !effectiveIndustryKey}
-            className="inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-[#14161A] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#2B3038] disabled:opacity-50"
+            className="inline-flex h-12 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[#2563EB] px-6 text-sm font-semibold text-white transition-colors hover:bg-[#1D4ED8] disabled:opacity-50"
           >
             <span>AI 추천 확인하기</span>
             <svg
               viewBox="0 0 16 16"
               fill="none"
               stroke="currentColor"
-              strokeWidth="1.8"
+              strokeWidth="2"
               className="h-3.5 w-3.5"
               aria-hidden="true"
             >
@@ -264,13 +264,13 @@ export function QuickShopCheckBar({
 
       {validExamples.length > 0 ? (
         <div className="flex flex-wrap items-center gap-2 text-xs">
-          <span className="font-semibold text-[#6C727E]">바로 체험하기</span>
+          <span className="font-semibold text-[#6B7684]">바로 체험하기</span>
           {validExamples.map((ex) => (
             <Link
               key={ex.label}
               href={ex.href}
               prefetch={false}
-              className="rounded-full border border-[#DCD7CD] bg-white px-3 py-1 font-medium text-[#343A44] transition-colors hover:border-[#14161A] hover:text-[#14161A]"
+              className="rounded-full border border-[#E5E8EB] bg-white px-3.5 py-1.5 font-medium text-[#4E5968] transition-colors hover:border-[#BFDBFE] hover:bg-[#EFF6FF] hover:text-[#2563EB]"
             >
               {ex.label}
             </Link>

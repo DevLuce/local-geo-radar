@@ -14,34 +14,34 @@ export function getDivergenceStyle(level: DivergenceLevel): {
   switch (level) {
     case "high":
       return {
-        badgeClass: "bg-[#FDF2F1] text-[#A82721] border-[#F2C3BF]",
-        barClass: "bg-[#C4342D]",
-        pinFill: "#C4342D",
-        pinStroke: "#8C1E19",
-        textClass: "text-[#A82721]",
+        badgeClass: "bg-[#FFF1F2] text-[#BE123C] border-[#FECDD3]",
+        barClass: "bg-[#E11D48]",
+        pinFill: "#E11D48",
+        pinStroke: "#9F1239",
+        textClass: "text-[#BE123C]",
       };
     case "medium":
       return {
-        badgeClass: "bg-[#FDF6EC] text-[#9A5B0E] border-[#EED3AC]",
-        barClass: "bg-[#C77B18]",
-        pinFill: "#C77B18",
-        pinStroke: "#8B520A",
-        textClass: "text-[#9A5B0E]",
+        badgeClass: "bg-[#FFFBEB] text-[#B45309] border-[#FDE68A]",
+        barClass: "bg-[#D97706]",
+        pinFill: "#D97706",
+        pinStroke: "#92400E",
+        textClass: "text-[#B45309]",
       };
     case "low":
       return {
-        badgeClass: "bg-[#EEF7F6] text-[#0D5B54] border-[#B8DDD8]",
-        barClass: "bg-[#0F6E66]",
-        pinFill: "#0F6E66",
-        pinStroke: "#0A4A44",
-        textClass: "text-[#0D5B54]",
+        badgeClass: "bg-[#ECFDF5] text-[#047857] border-[#A7F3D0]",
+        barClass: "bg-[#059669]",
+        pinFill: "#059669",
+        pinStroke: "#065F46",
+        textClass: "text-[#047857]",
       };
   }
 }
 
 /**
- * Graduated pin color encoding so high-severity scores (75 vs 85 vs 97 vs 100)
- * visually separate on the Korea map rather than collapsing into one flat red.
+ * Refined graduated pin scale (soft coral/rose -> amber -> emerald) so scores
+ * separate clearly on the cool-blue map without aggressive visual harshness.
  */
 export function getGraduatedDivergencePin(score: number): {
   fill: string;
@@ -49,18 +49,18 @@ export function getGraduatedDivergencePin(score: number): {
   radiusDelta: number;
 } {
   if (score >= 95) {
-    return { fill: "#8F1D18", stroke: "#5C110E", radiusDelta: 0.7 };
+    return { fill: "#BE123C", stroke: "#881337", radiusDelta: 0.6 };
   }
   if (score >= 82) {
-    return { fill: "#C4342D", stroke: "#8A201B", radiusDelta: 0.2 };
+    return { fill: "#E11D48", stroke: "#9F1239", radiusDelta: 0.2 };
   }
   if (score >= 70) {
-    return { fill: "#DC6346", stroke: "#9F3E28", radiusDelta: 0 };
+    return { fill: "#F43F5E", stroke: "#BE123C", radiusDelta: 0 };
   }
   if (score >= 40) {
-    return { fill: "#C77B18", stroke: "#8A520B", radiusDelta: 0 };
+    return { fill: "#D97706", stroke: "#92400E", radiusDelta: 0 };
   }
-  return { fill: "#0F6E66", stroke: "#0A4943", radiusDelta: 0 };
+  return { fill: "#059669", stroke: "#065F46", radiusDelta: 0 };
 }
 
 export function getOpportunityStyle(grade: OpportunityGrade): {
@@ -73,35 +73,35 @@ export function getOpportunityStyle(grade: OpportunityGrade): {
   switch (grade) {
     case "S":
       return {
-        badgeClass: "bg-[#EEF7F6] text-[#0D5B54] border-[#B8DDD8]",
-        barClass: "bg-[#0F6E66]",
-        pinFill: "#0F6E66",
-        pinStroke: "#0A4A44",
-        textClass: "text-[#0D5B54]",
+        badgeClass: "bg-[#ECFDF5] text-[#047857] border-[#A7F3D0]",
+        barClass: "bg-[#059669]",
+        pinFill: "#059669",
+        pinStroke: "#065F46",
+        textClass: "text-[#047857]",
       };
     case "A":
       return {
-        badgeClass: "bg-[#F0F5FA] text-[#1E3F62] border-[#C2D4E6]",
-        barClass: "bg-[#244A70]",
-        pinFill: "#244A70",
-        pinStroke: "#17314B",
-        textClass: "text-[#1E3F62]",
+        badgeClass: "bg-[#EFF6FF] text-[#1D4ED8] border-[#BFDBFE]",
+        barClass: "bg-[#2563EB]",
+        pinFill: "#2563EB",
+        pinStroke: "#1E40AF",
+        textClass: "text-[#1D4ED8]",
       };
     case "B":
       return {
-        badgeClass: "bg-[#FDF6EC] text-[#9A5B0E] border-[#EED3AC]",
-        barClass: "bg-[#C77B18]",
-        pinFill: "#C77B18",
-        pinStroke: "#8A520B",
-        textClass: "text-[#9A5B0E]",
+        badgeClass: "bg-[#FFFBEB] text-[#B45309] border-[#FDE68A]",
+        barClass: "bg-[#D97706]",
+        pinFill: "#D97706",
+        pinStroke: "#92400E",
+        textClass: "text-[#B45309]",
       };
     case "C":
       return {
-        badgeClass: "bg-[#F1EFE9] text-[#4A505A] border-[#D8D3C8]",
-        barClass: "bg-[#6C727E]",
-        pinFill: "#6C727E",
-        pinStroke: "#464B54",
-        textClass: "text-[#4A505A]",
+        badgeClass: "bg-[#F2F4F7] text-[#4E5968] border-[#E5E8EB]",
+        barClass: "bg-[#6B7684]",
+        pinFill: "#6B7684",
+        pinStroke: "#4E5968",
+        textClass: "text-[#4E5968]",
       };
   }
 }
@@ -114,27 +114,27 @@ export function getPriorityStyle(priority: PrescriptionPriority): {
   switch (priority) {
     case "urgent":
       return {
-        badgeClass: "bg-[#C4342D] text-white",
-        cardClass: "border-[#EAC2BF] bg-[#FFFCFB]",
-        indexClass: "text-[#A82721] bg-[#FDF2F1] border-[#F2C3BF]",
+        badgeClass: "bg-[#FFF1F2] text-[#BE123C] border border-[#FECDD3]",
+        cardClass: "border-[#E5E8EB] bg-white",
+        indexClass: "text-[#BE123C] bg-[#FFF1F2] border-[#FECDD3]",
       };
     case "opportunity":
       return {
-        badgeClass: "bg-[#244A70] text-white",
-        cardClass: "border-[#C7D7E6] bg-[#FCFDFE]",
-        indexClass: "text-[#1E3F62] bg-[#F0F5FA] border-[#C2D4E6]",
+        badgeClass: "bg-[#EFF6FF] text-[#1D4ED8] border border-[#BFDBFE]",
+        cardClass: "border-[#E5E8EB] bg-white",
+        indexClass: "text-[#1D4ED8] bg-[#EFF6FF] border-[#BFDBFE]",
       };
     case "expand":
       return {
-        badgeClass: "bg-[#0F6E66] text-white",
-        cardClass: "border-[#BEDCD7] bg-[#FBFDFD]",
-        indexClass: "text-[#0D5B54] bg-[#EEF7F6] border-[#B8DDD8]",
+        badgeClass: "bg-[#ECFDF5] text-[#047857] border border-[#A7F3D0]",
+        cardClass: "border-[#E5E8EB] bg-white",
+        indexClass: "text-[#047857] bg-[#ECFDF5] border-[#A7F3D0]",
       };
     case "defense":
       return {
-        badgeClass: "bg-[#343A44] text-white",
-        cardClass: "border-[#D8D3C8] bg-[#FFFFFF]",
-        indexClass: "text-[#343A44] bg-[#F1EFE9] border-[#D8D3C8]",
+        badgeClass: "bg-[#F2F4F7] text-[#333D4B] border border-[#E5E8EB]",
+        cardClass: "border-[#E5E8EB] bg-white",
+        indexClass: "text-[#333D4B] bg-[#F2F4F7] border-[#E5E8EB]",
       };
   }
 }

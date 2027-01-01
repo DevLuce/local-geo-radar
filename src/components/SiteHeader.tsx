@@ -14,28 +14,28 @@ export function SiteHeader({
   activePath = "/",
 }: SiteHeaderProps) {
   return (
-    <header className="sticky top-0 z-30 border-b border-[#E4E0D8] bg-[#FFFFFF]/95 backdrop-blur-sm print:hidden">
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+    <header className="sticky top-0 z-30 border-b border-[#EAEDF1] bg-white/95 backdrop-blur-sm print:hidden">
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
         <div className="flex items-center gap-3.5">
           <Link
             href="/"
-            className="group flex items-center gap-2.5 text-[#14161A] transition-opacity hover:opacity-85"
+            className="group flex items-center gap-2.5 text-[#191F28] transition-opacity hover:opacity-85"
           >
             <BrandMark className="h-8 w-8 shrink-0" />
             <span className="flex flex-col leading-none">
-              <span className="text-[15px] font-bold tracking-[-0.02em] text-[#14161A]">
+              <span className="text-[15px] font-bold tracking-[-0.02em] text-[#191F28]">
                 AI상권레이더
               </span>
-              <span className="mt-0.5 font-data text-[10px] font-medium tracking-[0.04em] text-[#6C727E]">
+              <span className="mt-0.5 text-[10px] font-semibold tracking-[0.04em] text-[#6B7684]">
                 LOCAL AI RADAR
               </span>
             </span>
           </Link>
 
           {weekStart ? (
-            <span className="hidden items-center gap-1.5 border-l border-[#E4E0D8] pl-3.5 text-xs text-[#4A505A] md:inline-flex">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#0F6E66]" />
-              <span className="font-data font-semibold text-[#14161A]">
+            <span className="hidden items-center gap-1.5 rounded-full bg-[#F2F4F7] px-2.5 py-1 text-xs text-[#4E5968] md:inline-flex">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#059669]" />
+              <span className="font-data font-semibold text-[#191F28]">
                 {weekStart}
               </span>
               <span>기준</span>
@@ -55,20 +55,20 @@ export function SiteHeader({
         >
           <Link
             href="/"
-            className={`rounded-md px-3 py-1.5 font-semibold transition-colors ${
+            className={`rounded-xl px-3.5 py-2 font-semibold transition-colors ${
               activePath === "/"
-                ? "bg-[#14161A] text-white"
-                : "text-[#4A505A] hover:bg-[#F1EFE9] hover:text-[#14161A]"
+                ? "bg-[#EFF6FF] text-[#2563EB]"
+                : "text-[#4E5968] hover:bg-[#F2F4F7] hover:text-[#191F28]"
             }`}
           >
             AI 추천 지도
           </Link>
           <Link
             href="/methodology"
-            className={`rounded-md px-3 py-1.5 font-semibold transition-colors ${
+            className={`rounded-xl px-3.5 py-2 font-semibold transition-colors ${
               activePath === "/methodology"
-                ? "bg-[#14161A] text-white"
-                : "text-[#4A505A] hover:bg-[#F1EFE9] hover:text-[#14161A]"
+                ? "bg-[#EFF6FF] text-[#2563EB]"
+                : "text-[#4E5968] hover:bg-[#F2F4F7] hover:text-[#191F28]"
             }`}
           >
             계산 방법

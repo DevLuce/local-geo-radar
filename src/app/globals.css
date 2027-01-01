@@ -2,42 +2,49 @@
 
 :root {
   color-scheme: light;
-  --paper-ground: #f7f5f0;
-  --paper-sheet: #ffffff;
-  --paper-inset: #f1efe9;
-  --hairline: #e4e0d8;
-  --ink-primary: #14161a;
-  --ink-secondary: #4a505a;
-  --ink-muted: #6c727e;
-  --accent-vermilion: #c4342d;
-  --accent-jade: #0f6e66;
-  --accent-navy: #244a70;
-  --accent-amber: #b86e14;
+  --surface-canvas: #f6f8fb;
+  --surface-card: #ffffff;
+  --surface-subtle: #f2f4f7;
+  --border-subtle: #e5e8eb;
+  --border-divider: #eaedf1;
+  --ink-primary: #191f28;
+  --ink-secondary: #4e5968;
+  --ink-muted: #6b7684;
+  --brand-blue: #2563eb;
+  --brand-blue-soft: #eff6ff;
+  --brand-emerald: #059669;
+  --brand-emerald-soft: #ecfdf5;
+  --brand-rose: #e11d48;
+  --brand-rose-soft: #fff1f2;
+  --brand-amber: #d97706;
+  --brand-amber-soft: #fffbeb;
 }
 
 @theme inline {
-  --font-sans: var(--font-sans-kr), "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --font-sans: "Pretendard Variable", "Pretendard", var(--font-sans-kr),
+    "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
   --font-mono: var(--font-mono-data), ui-monospace, SFMono-Regular, monospace;
 }
 
 html {
-  background-color: var(--paper-ground);
+  background-color: var(--surface-canvas);
   color: var(--ink-primary);
   scroll-behavior: smooth;
 }
 
 body {
-  background-color: var(--paper-ground);
+  background-color: var(--surface-canvas);
   color: var(--ink-primary);
   font-family: var(--font-sans);
   word-break: keep-all;
   overflow-wrap: break-word;
-  caret-color: var(--accent-jade);
+  caret-color: var(--brand-blue);
+  -webkit-font-smoothing: antialiased;
 }
 
 ::selection {
-  background-color: #dcebe9;
-  color: #0e2c2a;
+  background-color: #dbeafe;
+  color: #1e3a8a;
 }
 
 a {
@@ -45,7 +52,7 @@ a {
 }
 
 :focus-visible {
-  outline: 2px solid #14161a;
+  outline: 2px solid #2563eb;
   outline-offset: 2px;
 }
 
@@ -54,14 +61,18 @@ a {
 }
 
 .font-data {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+.font-code {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
 }
 
-/* Subtle horizontal scroll fade hint for narrow viewports */
 .scroll-x-clean {
   scrollbar-width: thin;
-  scrollbar-color: #cdc7bc transparent;
+  scrollbar-color: #cbd5e1 transparent;
 }
 
 @page {
@@ -73,7 +84,7 @@ a {
   html,
   body {
     background-color: #ffffff !important;
-    color: #14161a !important;
+    color: #191f28 !important;
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
     margin: 0 !important;

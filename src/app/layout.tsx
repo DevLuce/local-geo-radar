@@ -40,6 +40,17 @@ export default function RootLayout({
       lang="ko"
       className={`${notoSansKr.variable} ${ibmPlexMono.variable}`}
     >
+      <head>
+        <link
+          rel="preconnect"
+          href="https://cdn.jsdelivr.net"
+          crossOrigin="anonymous"
+        />
+        <link
+          rel="stylesheet"
+          href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
+        />
+      </head>
       <body className="min-h-screen antialiased">{children}</body>
     </html>
   );

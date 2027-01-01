@@ -26,24 +26,24 @@ export default async function HomePage() {
         : "상권 데이터를 불러오는 중 일시적인 문제가 생겼어요. 잠시 후 다시 시도해 주세요.";
 
     return (
-      <div className="flex min-h-screen flex-col bg-[#F7F5F0]">
+      <div className="flex min-h-screen flex-col bg-[#F6F8FB]">
         <SiteHeader activePath="/" />
         <main className="mx-auto flex w-full max-w-2xl flex-1 items-center px-4 py-16">
-          <div className="w-full space-y-4 rounded-xl border border-[#D8D3C8] bg-white p-6">
-            <h1 className="text-xl font-bold text-[#14161A]">
+          <div className="w-full space-y-4 rounded-2xl border border-[#E5E8EB] bg-white p-7">
+            <h1 className="text-xl font-bold text-[#191F28]">
               지도를 불러오지 못했어요
             </h1>
-            <p className="text-sm leading-relaxed text-[#4A505A]">{message}</p>
+            <p className="text-sm leading-relaxed text-[#4E5968]">{message}</p>
             <div className="flex flex-wrap gap-3 pt-2">
               <Link
                 href="/"
-                className="rounded-lg bg-[#14161A] px-4 py-2 text-sm font-semibold text-white hover:bg-[#2B3038]"
+                className="rounded-xl bg-[#2563EB] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#1D4ED8]"
               >
                 다시 불러오기
               </Link>
               <Link
                 href="/methodology"
-                className="rounded-lg border border-[#D8D3C8] bg-white px-4 py-2 text-sm font-semibold text-[#14161A] hover:bg-[#F7F5F0]"
+                className="rounded-xl border border-[#E5E8EB] bg-white px-4 py-2.5 text-sm font-semibold text-[#4E5968] hover:bg-[#F2F4F7]"
               >
                 계산 방법 보기
               </Link>
